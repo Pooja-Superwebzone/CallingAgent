@@ -73,11 +73,12 @@ export default function PaymentResultPage() {
             });
           }
         } else if (pendingType === "minutes") {
+          const minutesToCredit = Number(pending?.creditMinutes || pending?.minutes || 0);
           await creditMinutesAfterPayment({
             email: pending?.email,
             planId: pending?.planId,
             userId: pending?.userId,
-            minutes: pending?.minutes,
+            minutes: minutesToCredit,
             authToken,
           });
           if (pending?.shareAmount != null) {

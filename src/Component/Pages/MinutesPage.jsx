@@ -6,7 +6,7 @@ import { creditMinutesAfterPayment, createPaymentOrder, getShareValue, PENDING_M
 import CouponCheckoutModal from "./CouponCheckoutModal";
 
 
-const DEFAULT_PLAN_ID = "8";
+const TALKTIME_CREDIT_MULTIPLIER = 2;
 
 const CHANNEL_PARTNER_PLAN_LABEL = "ASA";
 
@@ -150,6 +150,8 @@ export default function MinutesPage() {
   const purchaseMinutes = Number.isFinite(parsedPurchaseMinutes)
     ? Math.floor(parsedPurchaseMinutes)
     : 0;
+  const creditedMinutes =
+    purchaseMinutes > 0 ? purchaseMinutes * TALKTIME_CREDIT_MULTIPLIER : 0;
 
   const MINUTES_PER_PACKAGE = isChannelPartnerPlan ? 1000 : isAdminPlan ? 500 : 100;
   const RATE_UP_TO_THRESHOLD = pickPurchaseRate({
@@ -289,6 +291,7 @@ export default function MinutesPage() {
           appendCouponToPendingPayment(
             {
               minutes: purchaseMinutes,
+              creditMinutes: creditedMinutes,
               userId: profileDetails.userId,
               email: customerEmail,
               planId: DEFAULT_PLAN_ID,
@@ -342,7 +345,7 @@ export default function MinutesPage() {
           email: customerEmail,
           planId: DEFAULT_PLAN_ID,
           userId: profileDetails.userId,
-          minutes: purchaseMinutes,
+          minutes: creditedMinutes,
           authToken,
         });
       } catch (creditError) {
@@ -659,6 +662,11 @@ export default function MinutesPage() {
                   ? "Talk time can be purchased in multiples of 500 only."
                   : "Talk time can be purchased in multiples of 100 only."}
             </div>
+            {!purchaseValidation && creditedMinutes > 0 ? (
+              <div className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800">
+                You will receive {creditedMinutes} minutes (2x bonus on {purchaseMinutes} purchased).
+              </div>
+            ) : null}
           </div>
           <div className="mt-5 max-w-2xl">
             <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
@@ -724,7 +732,7 @@ export default function MinutesPage() {
                     <div className="mt-2 text-sm text-slate-600">
                       {purchaseValidation
                         ? "Enter a valid amount to see your bill."
-                        : `Final payable amount for ${purchaseMinutes} minutes including GST.`}
+                        : `Pay for ${purchaseMinutes} minutes and get ${creditedMinutes} minutes credited (2x).`}
                     </div>
                   </div>
                 </div>

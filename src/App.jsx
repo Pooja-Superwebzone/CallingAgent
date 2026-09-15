@@ -47,6 +47,9 @@ import DemoCallPackPage from './Component/Pages/DemoCallPackPage';
 import TutorialPage from './Component/Pages/TutorialPage';
 import PrivacyPolicy from './Component/Pages/PrivacyPolicy';
 import ContactUs from './Component/Pages/ContactUs';
+import EnquiryPage from './Component/Pages/EnquiryPage';
+import EnquiryDataPage from './Component/Pages/EnquiryDataPage';
+import { markUserHasAuthenticated } from './Component/Pages/enquiryShared';
 import MinutesPage from "./Component/Pages/MinutesPage";
 import UpgradeMinutesPage from "./Component/Pages/UpgradeMinutesPage";
 import ChannelPartnerMinuteTransactions from "./Component/Pages/ChannelPartnerMinuteTransactions";
@@ -84,6 +87,7 @@ function App() {
 
     Cookies.set('CallingAgent', token, { expires: 365, sameSite: 'Strict' });
     localStorage.setItem('ibcrmtoken', token);
+    markUserHasAuthenticated();
 
     if (email) {
       Cookies.set('email', email, { expires: 365, sameSite: 'Strict' });
@@ -118,6 +122,10 @@ function App() {
     const emailVerified = Cookies.get('email_verified') === 'true';
 
     const isAdminWithTwilioZero = role === 'admin' && twilioUser === '0';
+
+    if (token) {
+      markUserHasAuthenticated();
+    }
 
     setIsAuthenticated(!!token);
     setIsEmailVerified(emailVerified || isAdminWithTwilioZero);
@@ -181,6 +189,9 @@ function App() {
 
         {/* Public: Contact Us */}
         <Route path="/contact-us" element={<ContactUs />} />
+
+        {/* Public: Enquiry form page */}
+        <Route path="/enquiry" element={<EnquiryPage />} />
 
         {/* Public: Cashfree payment return */}
         <Route path="/result" element={<PaymentResultPage />} />
@@ -266,6 +277,17 @@ function App() {
               element={
                 Cookies.get("email") === "paragshah.devac@gmail.com" ? (
                   <AdminUsersDocuments />
+                ) : (
+                  <Navigate to="/agents_page" replace />
+                )
+              }
+            />
+            <Route
+              path="/admin/enquiry-data"
+              element={
+                Cookies.get("role") === "admin" &&
+                Cookies.get("email") === "paragshah.devac@gmail.com" ? (
+                  <EnquiryDataPage />
                 ) : (
                   <Navigate to="/agents_page" replace />
                 )

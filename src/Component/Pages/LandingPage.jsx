@@ -12,6 +12,7 @@ import {
   appendCouponToPendingPayment,
 } from "../../api/payment";
 import CouponCheckoutModal from "./CouponCheckoutModal";
+import EnquiryPopup from "./EnquiryPopup";
 
 export const plans = [
   {
@@ -1576,6 +1577,9 @@ export default function LandingPage() {
           onClose={() => setCouponModalOpen(false)}
           originalTotal={couponOriginalTotal}
           onProceed={proceedLandingPaidPayment}
+        />
+        <EnquiryPopup
+          blocked={showSignup || showPlanLoginModal || couponModalOpen}
         />
       </div>
     </div>
