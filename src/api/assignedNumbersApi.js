@@ -1,5 +1,6 @@
 import Cookies from "js-cookie";
 import service from "./axios";
+import { isAdminRole } from "../utils/authRoles";
 
 /**
  * @template T
@@ -35,14 +36,6 @@ function unwrapOne(res) {
 
 function unwrapMessage(res) {
   return res?.data?.message || "Success";
-}
-
-function isAdminRole() {
-  const role = String(Cookies.get("role") || "").trim().toLowerCase();
-  if (!role) return false;
-  if (role === "admin") return true;
-  // e.g. "admin,channelpartner" / "admin|sales" / admin with another role
-  return role.split(/[,|/\s]+/).filter(Boolean).includes("admin");
 }
 
 function profileTransferNumber(profile) {
@@ -137,9 +130,11 @@ export async function resolveCurrentUserAssignment() {
     null;
 
   const transferFromProfile = profileTransferNumber(profile);
+  const profileRole = profile?.role ?? profile?.user_role ?? Cookies.get("role") ?? "";
+  const adminUser = isAdminRole(profileRole);
 
   if (!userId) {
-    if (isAdminRole()) {
+    if (adminUser) {
       const fallback = {
         user_id: null,
         transfer_number: transferFromProfile,
@@ -184,8 +179,7 @@ export async function resolveCurrentUserAssignment() {
     return result;
   }
 
-  // No assigned number: admin (or admin with another role) uses default Plivo number
-  if (isAdminRole()) {
+  if (adminUser) {
     const fallback = {
       user_id: Number(userId),
       transfer_number: transferFromProfile,

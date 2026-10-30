@@ -72,8 +72,10 @@ export default function NumberPurchasesTab() {
   const [meta, setMeta] = useState(null);
 
   const [userIdInput, setUserIdInput] = useState("");
+  const [phoneInput, setPhoneInput] = useState("");
   const [statusInput, setStatusInput] = useState("");
   const [appliedUserId, setAppliedUserId] = useState("");
+  const [appliedPhone, setAppliedPhone] = useState("");
   const [appliedStatus, setAppliedStatus] = useState("");
 
   const loadPurchases = useCallback(async () => {
@@ -83,6 +85,7 @@ export default function NumberPurchasesTab() {
       const res = await fetchPlivoNumberPurchases({
         user_id: appliedUserId || undefined,
         payment_status: appliedStatus || undefined,
+        phone_no: appliedPhone || undefined,
         per_page: PER_PAGE,
         page,
       });
@@ -97,7 +100,7 @@ export default function NumberPurchasesTab() {
     } finally {
       setLoading(false);
     }
-  }, [appliedUserId, appliedStatus, page]);
+  }, [appliedUserId, appliedPhone, appliedStatus, page]);
 
   useEffect(() => {
     loadPurchases();
@@ -107,13 +110,16 @@ export default function NumberPurchasesTab() {
     e.preventDefault();
     setPage(1);
     setAppliedUserId(userIdInput.trim());
+    setAppliedPhone(phoneInput.trim());
     setAppliedStatus(statusInput);
   };
 
   const handleClearFilters = () => {
     setUserIdInput("");
+    setPhoneInput("");
     setStatusInput("");
     setAppliedUserId("");
+    setAppliedPhone("");
     setAppliedStatus("");
     setPage(1);
   };
@@ -147,6 +153,16 @@ export default function NumberPurchasesTab() {
             onChange={(e) => setUserIdInput(e.target.value)}
             placeholder="e.g. 1200"
             className="w-36 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-semibold text-slate-600 mb-1">Phone</label>
+          <input
+            type="text"
+            value={phoneInput}
+            onChange={(e) => setPhoneInput(e.target.value)}
+            placeholder="+9180…"
+            className="w-40 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
           />
         </div>
         <div>

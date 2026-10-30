@@ -8,12 +8,15 @@ import {
   PENDING_MINUTE_PURCHASE_KEY,
   PENDING_PAYMENT_KEY,
   PENDING_BUY_NUMBER_KEY,
+  PENDING_VALUE_ADD_SERVICE_KEY,
   postShareValue,
 } from "../../api/payment";
 import {
   createPlivoNumberPurchase,
   getPlivoPurchaseError,
 } from "../../api/plivoAvailableNumbersApi";
+import { updateValueAddPaymentStatus } from "../../api/valueAddServicesApi";
+import { createAiPackCustomer } from "../../api/aiPackApi";
 
 export default function PaymentResultPage() {
   const [searchParams] = useSearchParams();
@@ -35,7 +38,8 @@ export default function PaymentResultPage() {
         const raw =
           sessionStorage.getItem(PENDING_PAYMENT_KEY) ||
           sessionStorage.getItem(PENDING_BUY_NUMBER_KEY) ||
-          sessionStorage.getItem(PENDING_MINUTE_PURCHASE_KEY);
+          sessionStorage.getItem(PENDING_MINUTE_PURCHASE_KEY) ||
+          sessionStorage.getItem(PENDING_VALUE_ADD_SERVICE_KEY);
         pending = raw ? JSON.parse(raw) : null;
       } catch {
         pending = null;
@@ -94,6 +98,22 @@ export default function PaymentResultPage() {
               date: `${date} ${time}:00`,
             });
           }
+        } else if (pendingType === "value_add_service") {
+          const serviceId = pending?.serviceId;
+          if (serviceId) {
+            await updateValueAddPaymentStatus({
+              id: serviceId,
+              paymentStatus: 1,
+            });
+          }
+        } else if (pendingType === "ai_pack_customer") {
+          if (pending?.customer) {
+            await createAiPackCustomer({
+              ...pending.customer,
+              payable_amount: pending?.payableAmount ?? pending.customer.payable_amount,
+              payment_reference: orderId || "",
+            });
+          }
         } else if (pendingType === "exam") {
           // no server-side action required; just route user
         } else {
@@ -120,11 +140,17 @@ export default function PaymentResultPage() {
           navigate("/settings/buy-number", { replace: true });
           return;
         }
+        if (pendingType === "value_add_service") {
+          toast.error(e?.message || "Payment received but status update failed. Contact support.");
+          navigate("/settings/buy-services", { replace: true });
+          return;
+        }
       }
 
       sessionStorage.removeItem(PENDING_MINUTE_PURCHASE_KEY);
       sessionStorage.removeItem(PENDING_PAYMENT_KEY);
       sessionStorage.removeItem(PENDING_BUY_NUMBER_KEY);
+      sessionStorage.removeItem(PENDING_VALUE_ADD_SERVICE_KEY);
 
       if (cancelled) return;
 
@@ -144,12 +170,16 @@ export default function PaymentResultPage() {
         navigate("/minutes", { replace: true });
       } else if (pendingType === "buy_number") {
         navigate("/settings/buy-number", { replace: true });
+      } else if (pendingType === "value_add_service") {
+        navigate("/settings/buy-services", { replace: true });
       } else if (pendingType === "webinar") {
         const email = String(pending?.email || "").trim();
         const params = new URLSearchParams();
         if (email) params.set("email", email);
         params.set("webinar", "paid");
         navigate(`/exam-info?${params.toString()}`, { replace: true });
+      } else if (pendingType === "ai_pack_customer") {
+        navigate("/channel-partner-ai-pack", { replace: true });
       } else if (pendingType === "exam") {
         const email = String(pending?.email || "").trim();
         navigate(`/exam-start?email=${encodeURIComponent(email)}`, {

@@ -143,6 +143,7 @@ export async function fetchPlivoNumberPurchases(params = {}) {
     query.user_id = params.user_id;
   }
   if (params.payment_status) query.payment_status = params.payment_status;
+  if (params.phone_no) query.phone_no = params.phone_no;
   if (params.per_page != null) query.per_page = params.per_page;
   if (params.page != null) query.page = params.page;
 

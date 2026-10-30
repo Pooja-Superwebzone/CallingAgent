@@ -2,6 +2,13 @@ import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
 import { getAdminCustomerCareHeadUsers } from "../../hooks/useAuth";
 
+function formatCreatedAt(value) {
+  if (!value) return "-";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value);
+  return d.toLocaleString();
+}
+
 export default function AdminCustomerCareHeadUsers() {
   const [loading, setLoading] = useState(false);
   const [payload, setPayload] = useState(null);
@@ -25,12 +32,14 @@ export default function AdminCustomerCareHeadUsers() {
       name: u?.name ?? "",
       email: u?.email ?? "",
       contact_no: u?.contact_no ?? u?.contactNo ?? u?.phone_no ?? u?.phoneNo ?? "",
+      location: u?.location ?? u?.Location ?? "",
       channel_partner_name:
         u?.channel_partner_name ??
         u?.channelPartnerName ??
         u?.channel_partner ??
         u?.channelPartner ??
         "",
+      created_at: u?.created_at ?? u?.createdAt ?? u?.created_on ?? "",
     }));
 
     return { ok, message, rows };
@@ -57,25 +66,27 @@ export default function AdminCustomerCareHeadUsers() {
         <h2 className="text-2xl font-bold text-gray-800">ASA Users</h2>
 
         <div className="mt-5 rounded-2xl bg-white shadow p-4 sm:p-6 overflow-x-auto">
-          <table className="min-w-[760px] w-full text-sm">
+          <table className="min-w-[900px] w-full text-sm">
             <thead className="bg-slate-50 text-left text-slate-600">
               <tr>
                 <th className="px-4 py-3 font-semibold">Name</th>
                 <th className="px-4 py-3 font-semibold">Email</th>
                 <th className="px-4 py-3 font-semibold">Contact No</th>
+                <th className="px-4 py-3 font-semibold">Location</th>
                 <th className="px-4 py-3 font-semibold">ASA</th>
+                <th className="px-4 py-3 font-semibold">Created At</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr className="border-t border-slate-100">
-                  <td colSpan={3} className="px-4 py-6 text-slate-600">
+                  <td colSpan={6} className="px-4 py-6 text-slate-600">
                     Loading...
                   </td>
                 </tr>
               ) : parsed?.ok === false ? (
                 <tr className="border-t border-slate-100">
-                  <td colSpan={3} className="px-4 py-6">
+                  <td colSpan={6} className="px-4 py-6">
                     <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800">
                       {parsed?.message || "No user found."}
                     </div>
@@ -87,12 +98,14 @@ export default function AdminCustomerCareHeadUsers() {
                     <td className="px-4 py-3">{r.name || "-"}</td>
                     <td className="px-4 py-3">{r.email || "-"}</td>
                     <td className="px-4 py-3">{r.contact_no || "-"}</td>
+                    <td className="px-4 py-3">{r.location || "-"}</td>
                     <td className="px-4 py-3">{r.channel_partner_name || "-"}</td>
+                    <td className="px-4 py-3">{formatCreatedAt(r.created_at)}</td>
                   </tr>
                 ))
               ) : (
                 <tr className="border-t border-slate-100">
-                  <td colSpan={3} className="px-4 py-6 text-slate-600">
+                  <td colSpan={6} className="px-4 py-6 text-slate-600">
                     {parsed?.message || "No users found."}
                   </td>
                 </tr>

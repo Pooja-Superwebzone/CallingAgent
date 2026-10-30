@@ -16,6 +16,33 @@ import EnquiryPopup from "./EnquiryPopup";
 
 export const plans = [
   {
+    id: "prince",
+    title: "Richa Prince Pack",
+    subtitle: "500 + 500",
+    price: "₹ 6,999",
+    original: "₹ 13,999",
+    minutes: 1000,
+    link: "richa-prince-pack",
+  },
+  {
+    id: "queen",
+    title: "Richa Queen Pack",
+    subtitle: "1000 + 1000",
+    price: "₹ 13,499",
+    original: "₹ 26,999",
+    minutes: 2000,
+    link: "richa-queen-pack",
+  },
+  {
+    id: "king",
+    title: "Richa King Pack",
+    subtitle: "Extra minutes",
+    price: "₹ 28,999",
+    original: "",
+    minutes: 0,
+    link: "richa-king-pack",
+  },
+  {
     id: "certified_ai_training",
     title: "Certified AI Training",
     subtitle: "",
@@ -27,7 +54,7 @@ export const plans = [
     id: "tithi_ai",
     title: "Tithi AI",
     subtitle: "",
-    price: "Free",
+    price: "₹ 6,999",
     original: "Rs. 29,999/-",
     link: "tithi-ai"
   },
@@ -116,35 +143,80 @@ export const plans = [
 export const planFeatures = [
   {
     feature: "Life Time Validity (one time cost)",
+    prince: { price: "₹ 6,999", original: "₹ 13,999" },
+    queen: { price: "₹ 13,499", original: "₹ 26,999" },
     king: "28,999 + GST",
-    queen: "Free"
+  },
+  {
+    feature: "Included Minutes",
+    prince: "500 + 500",
+    queen: "1000 + 1000",
+    king: "Extra minutes",
   },
   {
     feature: "AI Voice Call",
-    king: true,
+    prince: true,
     queen: true,
+    king: true,
   },
   {
     feature: "WhatsApp Messaging",
-    king: true,
+    prince: true,
     queen: true,
+    king: true,
   },
   {
     feature: "CRM Software To Support Rich AI ",
-    king: true,
+    prince: false,
     queen: false,
+    king: true,
   },
   {
     feature: "Lead Auto Assign To Sales Executive",
-    king: true,
+    prince: false,
     queen: false,
+    king: true,
   },
   {
     feature: "Agent Creation",
-    king: true,
+    prince: true,
     queen: true,
+    king: true,
   },
 ];
+
+const renderPackCell = (value, tone = "indigo") => {
+  if (typeof value === "boolean") {
+    return value ? (
+      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100 text-base font-bold text-emerald-600">
+        ✓
+      </span>
+    ) : (
+      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-base font-bold text-slate-400">
+        ✕
+      </span>
+    );
+  }
+
+  if (value && typeof value === "object") {
+    return (
+      <span className="inline-flex flex-col items-center gap-0.5">
+        {value.original ? (
+          <span className="text-xs font-medium text-slate-400 line-through">{value.original}</span>
+        ) : null}
+        <span className={`rounded-full px-3 py-1 text-xs font-bold ${tone === "fuchsia" ? "bg-fuchsia-50 text-fuchsia-700" : tone === "violet" ? "bg-violet-50 text-violet-700" : "bg-indigo-50 text-indigo-700"}`}>
+          {value.price}
+        </span>
+      </span>
+    );
+  }
+
+  return (
+    <span className={`rounded-full px-3 py-1 text-xs font-bold ${tone === "fuchsia" ? "bg-fuchsia-50 text-fuchsia-700" : tone === "violet" ? "bg-violet-50 text-violet-700" : "bg-indigo-50 text-indigo-700"}`}>
+      {value}
+    </span>
+  );
+};
 
 const getStoredToken = (planId) => {
   if (typeof window === "undefined") return "";
@@ -233,6 +305,38 @@ const isFreePlan = (plan) =>
     .toLowerCase() === "free";
 
 const FRANCHISE_AGREEMENT_FILE = "Franchisee Agreement.docx";
+const FRANCHISE_FEE_WITHOUT_HEAD = 100000;
+const FRANCHISE_FEE_WITH_HEAD = 50000;
+const CGST_RATE = 0.09;
+const SGST_RATE = 0.09;
+const FRANCHISE_DISCOUNT_HEAD_NUMBERS = new Set([
+  "7526909112",
+  "9862711041",
+  "7017164664",
+  "7009201716",
+  "9104198942",
+  "8690905141",
+  "9394025758",
+]);
+
+const getFranchiseInvoice = (customerCareHeadNo = "") => {
+  const digits = String(customerCareHeadNo).replace(/\D/g, "");
+  const lastTen = digits.length > 10 ? digits.slice(-10) : digits;
+  const hasHeadNo = FRANCHISE_DISCOUNT_HEAD_NUMBERS.has(lastTen);
+  const base = hasHeadNo ? FRANCHISE_FEE_WITH_HEAD : FRANCHISE_FEE_WITHOUT_HEAD;
+  const cgst = Number((base * CGST_RATE).toFixed(2));
+  const sgst = Number((base * SGST_RATE).toFixed(2));
+  const total = Number((base + cgst + sgst).toFixed(2));
+  return { base, cgst, sgst, total };
+};
+
+const formatInrAmount = (amount) =>
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number(amount) || 0);
 
 const downloadFranchiseAgreement = async (event) => {
   event?.preventDefault();
@@ -311,12 +415,14 @@ export default function LandingPage() {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [showSignup, setShowSignup] = useState(false);
+  const [heroPlanGroup, setHeroPlanGroup] = useState(null);
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [formValues, setFormValues] = useState({
     name: "",
     email: "",
     contact_no: "",
     location: "",
+    customer_care_head_no: "",
     password: "",
     confirmPassword: "",
   });
@@ -457,11 +563,34 @@ export default function LandingPage() {
     }
   }, []);
 
+  const princePlan = plans.find((p) => p.link === "richa-prince-pack");
   const queenPlan = plans.find((p) => p.link === "richa-queen-pack");
   const kingPlan = plans.find((p) => p.link === "richa-king-pack");
+  const heroTithiPlans = [
+    {
+      id: "tithi_six_month",
+      title: "6 Month Tithi AI",
+      subtitle: "500 minutes talktime",
+      price: "₹ 6,999",
+      original: "₹ 7,500",
+      minutes: 500,
+      link: "tithi-ai",
+    },
+    {
+      id: "tithi_one_year",
+      title: "1 Year Tithi AI",
+      subtitle: "1000+ minutes talktime",
+      price: "₹ 13,500",
+      original: "₹ 15,000",
+      minutes: 1000,
+      link: "tithi-ai",
+    },
+  ];
+  const heroRichaPlans = [princePlan, queenPlan, kingPlan].filter(Boolean);
 
   const handlePlanPurchase = (plan) => {
     if (!plan) return;
+    setHeroPlanGroup(null);
     setSelectedPlan(plan);
     setStoredToken(getStoredToken(plan.id));
     setShowPlanLoginModal(false);
@@ -520,6 +649,7 @@ export default function LandingPage() {
     resolvedTwilioUser,
     emailVerifiedCookie,
     channelPartnerSuccessToast,
+    customerCareHeadNo = "",
   }) => {
     if (typeof window === "undefined" || !selectedPlan || !tokenToUse) return;
 
@@ -553,36 +683,30 @@ export default function LandingPage() {
 
     if (selectedPlan.id === "become_channel_partner") {
       try {
-        const profileRes = await service.get("Profile", {
-          headers: { Authorization: `Bearer ${tokenToUse}` },
-        });
-        const profile = profileRes?.data?.data || {};
-        const userId =
-          profile?.id ||
-          profile?.user_id ||
-          profile?.twilio_create_id ||
-          userForFallbackId?.id ||
-          "";
+        const invoice = getFranchiseInvoice(customerCareHeadNo);
+        const cashfree = await ensureCashfreeReady();
+        const planId = resolvePlanIdForCheckout(selectedPlan, roleCookie);
 
-        if (userId) {
-          await service.post(
-            "add-minute",
-            { minute: "10", user_id: userId },
-            { headers: { Authorization: `Bearer ${tokenToUse}` } }
-          );
-        }
-      } catch (e) {
-        console.warn("add-minute after plan checkout failed:", e);
+        pendingLandingCheckoutRef.current = {
+          cashfree,
+          tokenToUse,
+          email,
+          resolvedName,
+          resolvedContactNo,
+          planId: Number(planId),
+          planTitle: selectedPlan.title,
+          checkoutKind: "franchise",
+          userForFallbackId,
+          channelPartnerSuccessToast,
+        };
+        await proceedLandingPaidPayment(invoice.total, null);
+      } catch (err) {
+        sessionStorage.removeItem(PENDING_PAYMENT_KEY);
+        const message = err?.message || "Payment failed. Please try again.";
+        toast.error(message);
+        setSignupError(message);
+        setShowSignup(true);
       }
-      toast.success(channelPartnerSuccessToast || "Success");
-      closeSignupModal();
-      navigate("/minutes", {
-        replace: true,
-        state: {
-          showWelcome: true,
-          trialMinutes: "10",
-        },
-      });
       return;
     }
 
@@ -591,6 +715,13 @@ export default function LandingPage() {
       navigate(`/exam-info?email=${encodeURIComponent(email)}`, {
         replace: true,
       });
+      return;
+    }
+
+    if (selectedPlan.id === "tithi_ai" && isFreePlan(selectedPlan)) {
+      toast.success("Signup successful!");
+      closeSignupModal();
+      navigate("/tithi-ai", { replace: true });
       return;
     }
 
@@ -646,6 +777,9 @@ export default function LandingPage() {
       resolvedContactNo,
       planId,
       planTitle,
+      checkoutKind,
+      userForFallbackId,
+      channelPartnerSuccessToast,
     } = ctx;
 
     try {
@@ -698,6 +832,42 @@ export default function LandingPage() {
       if (!ok) {
         if (result?.redirect) return;
         throw new Error("Payment was not completed.");
+      }
+
+      if (checkoutKind === "franchise") {
+        try {
+          const profileRes = await service.get("Profile", {
+            headers: { Authorization: `Bearer ${tokenToUse}` },
+          });
+          const profile = profileRes?.data?.data || {};
+          const userId =
+            profile?.id ||
+            profile?.user_id ||
+            profile?.twilio_create_id ||
+            userForFallbackId?.id ||
+            "";
+
+          if (userId) {
+            await service.post(
+              "add-minute",
+              { minute: "10", user_id: userId },
+              { headers: { Authorization: `Bearer ${tokenToUse}` } }
+            );
+          }
+        } catch (e) {
+          console.warn("add-minute after franchise payment failed:", e);
+        }
+
+        sessionStorage.removeItem(PENDING_PAYMENT_KEY);
+        toast.success(channelPartnerSuccessToast || "Payment successful!");
+        navigate("/minutes", {
+          replace: true,
+          state: {
+            showWelcome: true,
+            trialMinutes: "10",
+          },
+        });
+        return;
       }
 
       await creditMinutesAfterPayment({
@@ -767,6 +937,7 @@ export default function LandingPage() {
         resolvedTwilioUser: String(user?.twilio_user ?? "0"),
         emailVerifiedCookie: user?.email_verified_at ? "true" : "false",
         channelPartnerSuccessToast: "Login successful",
+        customerCareHeadNo: user?.customer_care_head_no || "",
       });
     } catch (err) {
       const message = err?.message || "Login failed. Please try again.";
@@ -862,14 +1033,35 @@ export default function LandingPage() {
                 queries on WhatsApp & calls — beautifully, reliably, and fast.
               </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              <div className="mt-7 grid max-w-lg grid-cols-1 gap-3 sm:grid-cols-2 animate-pop-in anim-delay-450">
                 <button
                   type="button"
-                  onClick={() => navigate("/login?tab=signup")}
-                  className="rounded-2xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-fuchsia-200/60 transition hover:opacity-95 animate-pop-in anim-delay-450"
+                  onClick={() => setHeroPlanGroup("tithi")}
+                  className="group flex items-center justify-between gap-3 rounded-2xl border border-fuchsia-200 bg-white px-4 py-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-fuchsia-300 hover:shadow-md"
                 >
-                  Start Free Demo
+                  <span>
+                    <span className="block text-[11px] font-semibold uppercase tracking-wide text-fuchsia-600">Plan</span>
+                    <span className="mt-0.5 block text-base font-bold text-slate-900">Tithi</span>
+                  </span>
+                  <span className="inline-flex shrink-0 items-center rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-3 py-2 text-xs font-semibold text-white shadow-sm">
+                    Purchase
+                  </span>
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setHeroPlanGroup("richa")}
+                  className="group flex items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-white px-4 py-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md"
+                >
+                  <span>
+                    <span className="block text-[11px] font-semibold uppercase tracking-wide text-indigo-600">Plan</span>
+                    <span className="mt-0.5 block text-base font-bold text-slate-900">Richa</span>
+                  </span>
+                  <span className="inline-flex shrink-0 items-center rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-sm">
+                    Purchase
+                  </span>
+                </button>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => navigate("/login?tab=login")}
@@ -1007,13 +1199,24 @@ export default function LandingPage() {
 
               <div className="overflow-hidden rounded-3xl border border-indigo-100 bg-white shadow-[0_18px_45px_-25px_rgba(79,70,229,0.45)]">
                 <div className="overflow-x-auto">
-                  <table className="min-w-[680px] w-full text-sm">
-                    <thead className="bg-gradient-to-r from-indigo-50 via-purple-50 to-fuchsia-50">
+                  <table className="min-w-[860px] w-full text-sm">
+                    <thead className="bg-gradient-to-r from-violet-50 via-indigo-50 to-fuchsia-50">
                       <tr>
-                        <th className="w-[45%] px-6 py-5 text-left text-sm font-bold text-slate-800">
+                        <th className="w-[34%] px-6 py-5 text-left text-sm font-bold text-slate-800">
                           Richa AI Pack Feature
                         </th>
-                        <th className="w-[27.5%] px-6 py-5 text-center">
+                        <th className="w-[22%] px-4 py-5 text-center">
+                          <div className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-wide text-violet-700">
+                            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-violet-100 text-[12px] text-violet-700">
+                              ♙
+                            </span>
+                            Richa Prince Pack
+                            <span className="rounded-full bg-violet-600 px-2 py-0.5 text-[10px] font-semibold text-white">
+                              Best Seller
+                            </span>
+                          </div>
+                        </th>
+                        <th className="w-[22%] px-4 py-5 text-center">
                           <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-wide text-indigo-700">
                             <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-indigo-100 text-[12px] text-indigo-700">
                               ♕
@@ -1021,15 +1224,12 @@ export default function LandingPage() {
                             Richa Queen Pack
                           </div>
                         </th>
-                        <th className="w-[27.5%] px-6 py-5 text-center">
+                        <th className="w-[22%] px-4 py-5 text-center">
                           <div className="inline-flex items-center gap-2 rounded-full border border-fuchsia-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-wide text-fuchsia-700">
                             <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-fuchsia-100 text-[12px] text-fuchsia-700">
                               ♔
                             </span>
                             Richa King Pack
-                            <span className="rounded-full bg-fuchsia-600 px-2 py-0.5 text-[10px] font-semibold text-white">
-                              Most Popular
-                            </span>
                           </div>
                         </th>
                       </tr>
@@ -1045,76 +1245,41 @@ export default function LandingPage() {
                           <td className="px-6 py-4 font-medium text-slate-700">
                             {item.feature}
                           </td>
-                          <td className="px-6 py-4 text-center">
-                            {typeof item.queen === "boolean" ? (
-                              item.queen ? (
-                                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100 text-base font-bold text-emerald-600">
-                                  ✓
-                                </span>
-                              ) : (
-                                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-base font-bold text-slate-400">
-                                  ✕
-                                </span>
-                              )
-                            ) : (
-                              <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">
-                                {item.queen}
-                              </span>
-                            )}
-                          </td>
-
-                          <td className="px-6 py-4 text-center">
-                            {typeof item.king === "boolean" ? (
-                              item.king ? (
-                                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100 text-base font-bold text-emerald-600">
-                                  ✓
-                                </span>
-                              ) : (
-                                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-base font-bold text-slate-400">
-                                  ✕
-                                </span>
-                              )
-                            ) : (
-                              <span className="rounded-full bg-fuchsia-50 px-3 py-1 text-xs font-bold text-fuchsia-700">
-                                {item.king}
-                              </span>
-                            )}
-                          </td>
+                          <td className="px-4 py-4 text-center">{renderPackCell(item.prince, "violet")}</td>
+                          <td className="px-4 py-4 text-center">{renderPackCell(item.queen, "indigo")}</td>
+                          <td className="px-4 py-4 text-center">{renderPackCell(item.king, "fuchsia")}</td>
                         </tr>
                       ))}
                       <tr>
-                        <th className="px-6 pb-5 pt-0 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-
-                        </th>
-                        <th className="px-6 pb-5 pt-0 text-center">
+                        <th className="px-6 pb-5 pt-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500" />
+                        <th className="px-4 pb-5 pt-2 text-center">
                           <button
                             type="button"
-                            onClick={() => {
-                              navigate({
-                                pathname: "/login",
-                                search: "?tab=signup",
-                                hash: "#top"
-                              });
-
-                              window.scrollTo({
-                                top: 0,
-                                behavior: "smooth"
-                              });
-                            }}
+                            onClick={() => handlePlanPurchase(princePlan)}
+                            className="inline-flex items-center justify-center gap-2 rounded-xl border border-violet-200 bg-violet-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-violet-700"
+                          >
+                            <span>♙</span>
+                            Purchase Prince
+                          </button>
+                        </th>
+                        <th className="px-4 pb-5 pt-2 text-center">
+                          <button
+                            type="button"
+                            onClick={() => handlePlanPurchase(queenPlan)}
                             className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700"
                           >
                             <span>♕</span>
-                            Signup
+                            Purchase Queen
                           </button>
                         </th>
-                        <th className="px-6 pb-5 pt-0 text-center">
+                        <th className="px-4 pb-5 pt-2 text-center">
                           <button
                             type="button"
                             onClick={() => handlePlanPurchase(kingPlan)}
                             className="inline-flex items-center justify-center gap-2 rounded-xl border border-fuchsia-200 bg-fuchsia-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-fuchsia-700"
                           >
                             <span>♔</span>
-                            Purchase King Subscription
+                            Purchase King
                           </button>
                         </th>
                       </tr>
@@ -1137,16 +1302,22 @@ export default function LandingPage() {
               </div>
 
               <div className="mt-8 grid gap-6 animate-fade-up anim-delay-150 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
-                {plans.map((plan) => (
-                  <button
+                {plans.map((plan) => {
+                  const openPlan = () => {
+                    setSelectedPlan(plan);
+                    setStoredToken(getStoredToken(plan.id));
+                    setShowPlanLoginModal(false);
+                    resetPlanLoginForm();
+                    setShowSignup(true);
+                  };
+                  return (
+                  <div
                     key={`${plan.link}-${plan.title}-${plan.price}`}
-                    type="button"
-                    onClick={() => {
-                      setSelectedPlan(plan);
-                      setStoredToken(getStoredToken(plan.id));
-                      setShowPlanLoginModal(false);
-                      resetPlanLoginForm();
-                      setShowSignup(true);
+                    role="button"
+                    tabIndex={0}
+                    onClick={openPlan}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") openPlan();
                     }}
                     className="group relative flex min-h-[320px] w-full flex-col rounded-3xl border border-slate-200 bg-white p-6 text-left text-slate-900 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
                   >
@@ -1163,9 +1334,11 @@ export default function LandingPage() {
                     <div className="flex items-start justify-between gap-3 mb-2">
                       <div className="flex-1">
                         <h3 className="text-lg font-semibold leading-tight">{plan.title}</h3>
-                        {plan.id !== 'queen' && plan.id !== 'king' && plan.id !== 'demo_call' ? null : (<>
+                        {plan.id !== 'prince' && plan.id !== 'queen' && plan.id !== 'king' && plan.id !== 'demo_call' ? null : (<>
                           <span className="inline-block mt-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 border border-indigo-100">
-                            {plan.id === "queen"
+                            {plan.id === "prince"
+                              ? "Best Seller"
+                              : plan.id === "queen"
                               ? "Best deal"
                               : plan.id === "king"
                                 ? "Popular"
@@ -1214,27 +1387,55 @@ export default function LandingPage() {
 
                     <p className="mt-2 text-sm text-slate-600 min-h-[20px]">{plan.subtitle}</p>
 
-                    <div className="mt-4 flex items-baseline justify-between">
-                      <div className="flex flex-col">
-                        {plan.original && (
-                          <span className="text-sm line-through text-slate-400">{plan.original}</span>
-                        )}
-                        <span className="text-2xl font-extrabold">{plan.price}</span>
+                    {plan.id === "become_channel_partner" ? (
+                      <div className="mt-4">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
+                          Franchise fee
+                        </p>
+                        <p className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">
+                          ₹1,00,000
+                        </p>
+                        <span className="mt-2 inline-flex rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">
+                          + GST
+                        </span>
                       </div>
-                      <span className="text-sm text-slate-500"> {plan.price == 'Free' ? '' : '+GST'} </span>
-                    </div>
+                    ) : (
+                      <div className="mt-4 flex items-baseline justify-between">
+                        <div className="flex flex-col">
+                          {plan.original && (
+                            <span className="text-sm line-through text-slate-400">{plan.original}</span>
+                          )}
+                          <span className="text-2xl font-extrabold">{plan.price}</span>
+                        </div>
+                        <span className="text-sm text-slate-500"> {plan.price == "Free" ? "" : "+GST"} </span>
+                      </div>
+                    )}
 
-                    <div className="mt-5 flex items-center gap-2 text-sm text-slate-600">
-                      <span className="h-2 w-2 rounded-full bg-indigo-500" />
-                      <span>Unlock Benefits</span>
-                    </div>
-                    <div className="mt-auto">
+                    {plan.id === "become_channel_partner" ? (
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          navigate("/asa-how-it-works");
+                        }}
+                        className="mt-4 inline-flex w-full justify-center rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 hover:bg-indigo-100"
+                      >
+                        How it works
+                      </button>
+                    ) : (
+                      <div className="mt-5 flex items-center gap-2 text-sm text-slate-600">
+                        <span className="h-2 w-2 rounded-full bg-indigo-500" />
+                        <span>Unlock Benefits</span>
+                      </div>
+                    )}
+                    <div className="mt-auto pt-3">
                       <div className="inline-flex w-full justify-center rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow transition hover:bg-indigo-700">
-                        Get started
+                        {plan.id === "become_channel_partner" ? "Purchase" : "Get started"}
                       </div>
                     </div>
-                  </button>
-                ))}
+                  </div>
+                  );
+                })}
               </div>
             </div>
           </section>
@@ -1266,10 +1467,54 @@ export default function LandingPage() {
           </div>
         </footer>
 
+        {heroPlanGroup && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 px-4">
+            <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-sm font-semibold text-indigo-600">Choose a plan</p>
+                  <h3 className="mt-1 text-xl font-bold text-slate-900">
+                    {heroPlanGroup === "tithi" ? "Tithi" : "Richa"}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setHeroPlanGroup(null)}
+                  className="text-slate-400 hover:text-slate-600"
+                  aria-label="Close"
+                >
+                  ✕
+                </button>
+              </div>
+              <div className="mt-5 flex flex-col gap-3">
+                {(heroPlanGroup === "tithi" ? heroTithiPlans : heroRichaPlans).map((plan) => (
+                  <button
+                    key={plan.id}
+                    type="button"
+                    onClick={() => handlePlanPurchase(plan)}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50"
+                  >
+                    <span>
+                      <span className="block text-sm font-semibold text-slate-900">{plan.title}</span>
+                      {plan.subtitle ? (
+                        <span className="mt-0.5 block text-xs text-slate-500">{plan.subtitle}</span>
+                      ) : null}
+                      <span className="mt-1 block text-sm font-bold text-indigo-700">{plan.price}</span>
+                    </span>
+                    <span className="inline-flex shrink-0 items-center rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white">
+                      Purchase
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* signup modal */}
         {showSignup && selectedPlan && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 px-4">
-            <div className="w-full max-w-xl rounded-xl bg-white p-6 shadow-2xl">
+            <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-xl bg-white p-6 shadow-2xl">
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-sm font-semibold text-indigo-600">Sign up to continue</p>
@@ -1338,6 +1583,22 @@ export default function LandingPage() {
                       />
                     </div>
                     <div>
+                      <label className="text-sm font-semibold text-slate-700">Customer Care Head No</label>
+                      <input
+                        type="text"
+                        value={formValues.customer_care_head_no}
+                        onChange={(e) => {
+                          const value = e.target.value.replace(/\D/g, "");
+                          if (value.length <= 10) {
+                            setFormValues((v) => ({ ...v, customer_care_head_no: value }));
+                          }
+                        }}
+                        maxLength={10}
+                        className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
+                        placeholder="Enter customer care head number"
+                      />
+                    </div>
+                    <div>
                       <label className="text-sm font-semibold text-slate-700">Password</label>
                       <input
                         type="password"
@@ -1357,6 +1618,41 @@ export default function LandingPage() {
                         placeholder="Re-enter password"
                       />
                     </div>
+
+                    {selectedPlan.id === "become_channel_partner" ? (
+                      (() => {
+                        const invoice = getFranchiseInvoice(formValues.customer_care_head_no);
+                        return (
+                          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+                            <p className="font-semibold text-slate-900">Invoice</p>
+                            <div className="mt-2 space-y-1.5">
+                              <div className="flex justify-between gap-4">
+                                <span>Franchise fee</span>
+                                <span className="font-medium text-slate-900">
+                                  {formatInrAmount(invoice.base)}
+                                </span>
+                              </div>
+                              <div className="flex justify-between gap-4">
+                                <span>CGST (9%)</span>
+                                <span className="font-medium text-slate-900">
+                                  {formatInrAmount(invoice.cgst)}
+                                </span>
+                              </div>
+                              <div className="flex justify-between gap-4">
+                                <span>SGST (9%)</span>
+                                <span className="font-medium text-slate-900">
+                                  {formatInrAmount(invoice.sgst)}
+                                </span>
+                              </div>
+                              <div className="flex justify-between gap-4 border-t border-slate-200 pt-2 font-semibold text-slate-900">
+                                <span>Total payable</span>
+                                <span>{formatInrAmount(invoice.total)}</span>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })()
+                    ) : null}
 
                     {selectedPlan.id === "become_channel_partner" ? (
                       <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4">
@@ -1394,10 +1690,20 @@ export default function LandingPage() {
                   </div>
 
                   <div className="mt-6 flex flex-col gap-4">
-                    <div className="text-sm text-slate-600">
-                      Price: <span className="font-semibold text-slate-900">{selectedPlan.price}</span>{" "}
-                      <span className="text-xs text-slate-500">{selectedPlan.price == "Free" ? "" : "(+GST)"} </span>
-                    </div>
+                    {selectedPlan.id === "become_channel_partner" ? null : (
+                      <div className="text-sm text-slate-600">
+                        {selectedPlan.original ? (
+                          <span className="mr-2 text-slate-400 line-through">{selectedPlan.original}</span>
+                        ) : null}
+                        Price: <span className="font-semibold text-slate-900">{selectedPlan.price}</span>{" "}
+                        <span className="text-xs text-slate-500">{selectedPlan.price == "Free" ? "" : "(+GST)"} </span>
+                        {selectedPlan.minutes != null ? (
+                          <span className="mt-1 block text-xs font-semibold text-indigo-700">
+                            Included minutes: {selectedPlan.minutes}
+                          </span>
+                        ) : null}
+                      </div>
+                    )}
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
                       <button
                         type="button"
@@ -1422,6 +1728,7 @@ export default function LandingPage() {
                               email: formValues.email,
                               contact_no: formValues.contact_no,
                               location: formValues.location.trim(),
+                              customer_care_head_no: formValues.customer_care_head_no,
                               password: formValues.password,
                               confirmPassword: formValues.confirmPassword,
                               minute: "10",
@@ -1464,6 +1771,7 @@ export default function LandingPage() {
                               resolvedTwilioUser,
                               emailVerifiedCookie: resolvedEmailVerified,
                               channelPartnerSuccessToast: "Signup successful",
+                              customerCareHeadNo: formValues.customer_care_head_no,
                             });
                           } catch (err) {
                             const message = err?.message || "Signup failed. Please try again.";
@@ -1475,7 +1783,11 @@ export default function LandingPage() {
                         }}
                         className="inline-flex w-full flex-1 items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                       >
-                        {submitting ? "Submitting..." : "Signup & Continue"}
+                        {submitting
+                          ? "Submitting..."
+                          : selectedPlan.price === "Free"
+                            ? "Signup & Continue"
+                            : "Signup & Pay"}
                       </button>
                       <button
                         type="button"
@@ -1566,7 +1878,11 @@ export default function LandingPage() {
                   onClick={submitPlanCheckoutLogin}
                   className="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {planLoginSubmitting ? "Signing in..." : "Log in & Continue"}
+                  {planLoginSubmitting
+                    ? "Signing in..."
+                    : selectedPlan.id === "become_channel_partner"
+                      ? "Log in & Pay"
+                      : "Log in & Continue"}
                 </button>
               </div>
             </div>
@@ -1574,12 +1890,23 @@ export default function LandingPage() {
         )}
         <CouponCheckoutModal
           open={couponModalOpen}
-          onClose={() => setCouponModalOpen(false)}
+          onClose={() => {
+            setCouponModalOpen(false);
+            pendingLandingCheckoutRef.current = null;
+            sessionStorage.removeItem(PENDING_PAYMENT_KEY);
+            ["CallingAgent", "role", "twilio_user", "email_verified", "email", "name", "contact_no", "token", "user_plan", "user_plan_title"].forEach((key) => {
+              document.cookie = `${key}=; path=/; max-age=0`;
+            });
+            localStorage.removeItem("ibcrmtoken");
+            localStorage.removeItem("signup_token");
+            toast.error("Payment is required to complete Richa signup.");
+            setShowSignup(true);
+          }}
           originalTotal={couponOriginalTotal}
           onProceed={proceedLandingPaidPayment}
         />
         <EnquiryPopup
-          blocked={showSignup || showPlanLoginModal || couponModalOpen}
+          blocked={showSignup || showPlanLoginModal || couponModalOpen || Boolean(heroPlanGroup)}
         />
       </div>
     </div>

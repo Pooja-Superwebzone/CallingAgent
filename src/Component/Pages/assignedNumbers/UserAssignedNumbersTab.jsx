@@ -23,7 +23,8 @@ function formatDateTime(value) {
 }
 
 function isSalespersonUser(user) {
-  return String(user?.role || "").trim().toLowerCase() === "salesperson";
+  const role = String(user?.role || "").trim().toLowerCase().replace(/[\s_-]+/g, "");
+  return role === "salesperson" || role === "csi";
 }
 
 function useClickOutside(ref, handler) {

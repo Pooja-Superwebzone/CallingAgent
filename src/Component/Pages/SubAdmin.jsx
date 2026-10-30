@@ -275,6 +275,8 @@ const onSubmit = async (data) => {
               <option value="">Select role</option>
               <option value="admin">admin</option>
               <option value="channelpartner">channelpartner</option>
+              <option value="salesperson">salesperson</option>
+              <option value="csi">csi</option>
             </select>
           </div>
 
@@ -510,6 +512,8 @@ const onSubmit = async (data) => {
                   <option value="admin">Admin</option>
                   <option value="franchise">Franchise</option>
                   <option value="channelpartner">ASA</option>
+                  <option value="salesperson">Salesperson</option>
+                  <option value="csi">CSI</option>
                 </select>
                 {errors.role && <p className="text-red-500 text-sm">{errors.role.message}</p>}
               </div>

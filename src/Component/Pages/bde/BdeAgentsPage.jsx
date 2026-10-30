@@ -85,8 +85,9 @@ export default function BdeAgentsPage() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [showInactive, setShowInactive] = useState(false);
 
-  const isAdmin = useMemo(() => {
-    return String(Cookies.get("role") || "").trim().toLowerCase() === "admin";
+  const isTeamManager = useMemo(() => {
+    const role = String(Cookies.get("role") || "").trim().toLowerCase();
+    return role === "admin" || role === "channelpartner";
   }, []);
 
   useEffect(() => {
@@ -123,7 +124,7 @@ export default function BdeAgentsPage() {
     setLoadingSalespersons(true);
     try {
       const params = {};
-      if (isAdmin && adminId) params.admin_id = adminId;
+      if (isTeamManager && adminId) params.admin_id = adminId;
 
       const res = await fetchSalespersons(params);
       setSalespersons(Array.isArray(res.data) ? res.data : []);
@@ -133,13 +134,13 @@ export default function BdeAgentsPage() {
     } finally {
       setLoadingSalespersons(false);
     }
-  }, [adminId, isAdmin]);
+  }, [adminId, isTeamManager]);
 
   const loadAgents = useCallback(async () => {
     setLoadingAgents(true);
     try {
       const params = {};
-      if (isAdmin && adminId) params.admin_id = adminId;
+      if (isTeamManager && adminId) params.admin_id = adminId;
       if (selectedSalespersonId) params.user_id = selectedSalespersonId;
       if (debouncedSearch) params.search = debouncedSearch;
       if (showInactive) params.include_inactive = true;
@@ -152,17 +153,17 @@ export default function BdeAgentsPage() {
     } finally {
       setLoadingAgents(false);
     }
-  }, [adminId, debouncedSearch, isAdmin, selectedSalespersonId, showInactive]);
+  }, [adminId, debouncedSearch, isTeamManager, selectedSalespersonId, showInactive]);
 
   useEffect(() => {
-    if (isAdmin && !adminId) return;
+    if (isTeamManager && !adminId) return;
     loadSalespersons();
-  }, [loadSalespersons, isAdmin, adminId]);
+  }, [loadSalespersons, isTeamManager, adminId]);
 
   useEffect(() => {
-    if (isAdmin && !adminId) return;
+    if (isTeamManager && !adminId) return;
     loadAgents();
-  }, [loadAgents, isAdmin, adminId]);
+  }, [loadAgents, isTeamManager, adminId]);
 
   const formatSalesperson = (sp) => {
     if (!sp) return "—";

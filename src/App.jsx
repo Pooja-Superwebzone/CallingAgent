@@ -18,6 +18,9 @@ import ChannelPartner from "./Component/Pages/ChannelPartner";
 import ChannelPartnerUsers from "./Component/Pages/ChannelPartnerUsers";
 import ChannelPartnerConnect from "./Component/Pages/ChannelPartnerConnect";
 import ChannelPartnerProfile from "./Component/Pages/ChannelPartnerProfile";
+import ChannelPartnerAiPack from "./Component/Pages/ChannelPartnerAiPack";
+import AsaHowItWorksPage from "./Component/Pages/AsaHowItWorksPage";
+import AdminAiPacksPage from "./Component/Pages/AdminAiPacksPage";
 import AdminCustomerCareHeadUsers from "./Component/Pages/AdminCustomerCareHeadUsers";
 import AdminUsersDocuments from "./Component/Pages/AdminUsersDocuments";
 import AgentsPage from './Component/Pages/AgentsPage';
@@ -36,7 +39,7 @@ import WhatsAppTemplatesPlivo from './Component/Pages/whatsapp/WhatsAppTemplates
 import WhatsAppSend from './Component/Pages/whatsapp/WhatsAppSend';
 import WhatsAppBulkSend from './Component/Pages/whatsapp/WhatsAppBulkSend';
 import Perplexity from './Component/Pages/Perplexity';
-import LandingPage from './Component/Pages/LandingPage';
+import LandingPage, { plans as landingPlans } from './Component/Pages/LandingPage';
 import ExamInfo from './Component/Pages/ExamInfo';
 import ExamMcq from './Component/Pages/ExamMcq';
 import CertificatePage from './Component/Pages/CertificatePage';
@@ -52,6 +55,8 @@ import EnquiryDataPage from './Component/Pages/EnquiryDataPage';
 import { markUserHasAuthenticated } from './Component/Pages/enquiryShared';
 import MinutesPage from "./Component/Pages/MinutesPage";
 import UpgradeMinutesPage from "./Component/Pages/UpgradeMinutesPage";
+import TithiAiPage from "./Component/Pages/TithiAiPage";
+import TithiCalendarsPage from "./Component/Pages/TithiCalendarsPage";
 import ChannelPartnerMinuteTransactions from "./Component/Pages/ChannelPartnerMinuteTransactions";
 import AgentsCategoryPage from "./Component/Pages/AgentsCategoryPage";
 import CreateAgentTopicPage from "./Component/Pages/CreateAgentTopicPage";
@@ -60,8 +65,27 @@ import LanguageKeywordsPage from "./Component/Pages/LanguageKeywordsPage";
 import PaymentResultPage from "./Component/Pages/PaymentResultPage";
 import CallsDashboard from "./Component/Pages/CallsDashboard";
 import AssignedNumbersPage from "./Component/Pages/assignedNumbers/AssignedNumbersPage";
+import TelephonyLayout from "./Component/Pages/telephony/TelephonyLayout";
+import {
+  AllDidsPage,
+  PlivoBuyPage,
+  PlivoPurchasesPage,
+  TelephonyAiCallPage,
+  TelephonyOverview,
+  UserMappingPage,
+  VobizBuyPage,
+  VobizNumbersPage,
+} from "./Component/Pages/telephony/TelephonyPages";
+import ValueAddServicesPage from "./Component/Pages/valueAddServices/ValueAddServicesPage";
 import BdeAgentsPage from "./Component/Pages/bde/BdeAgentsPage";
 import BdeAgentEditPage from "./Component/Pages/bde/BdeAgentEditPage";
+import LlmTxtEditorPage from "./Component/Pages/LlmTxtEditorPage";
+import AdminPlanManagementPage from "./Component/Pages/AdminPlanManagementPage";
+import AdminDynamicPlansPage from "./Component/Pages/AdminDynamicPlansPage";
+import SalesCsiNetworkPage from "./Component/Pages/SalesCsiNetworkPage";
+import { AdminP100Page, ChannelPartnerP100Page } from "./Component/Pages/P100Page";
+import CsiP100NetworkPage from "./Component/Pages/CsiP100NetworkPage";
+import { canAccessAdminP100, canAccessBdeAgentsPage, canAccessChannelPartnerP100, canAccessCsiP100, canAccessPlanManagement, canAccessSalesCsiNetwork } from "./utils/authRoles";
 
 function App() {
   const location = useLocation();
@@ -150,6 +174,16 @@ function App() {
             )
           }
         />
+        {!authed &&
+          landingPlans
+            .filter((plan) => plan.link)
+            .map((plan) => (
+              <Route
+                key={plan.link}
+                path={`/${plan.link}`}
+                element={<LandingPage />}
+              />
+            ))}
         <Route path="/certificate_page" element={<CertificatePage />} />
 
         {/* Public: Login */}
@@ -183,6 +217,7 @@ function App() {
 
         {/* Public: Tutorial Page */}
         <Route path="/tutorial" element={<TutorialPage />} />
+        <Route path="/asa-how-it-works" element={<AsaHowItWorksPage />} />
 
         {/* Public: Privacy Policy */}
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
@@ -227,6 +262,7 @@ function App() {
             <Route path="/perplexity" element={<Perplexity />} />
             <Route path="/minutes" element={<MinutesPage />} />
             <Route path="/upgrade-minutes" element={<UpgradeMinutesPage />} />
+            <Route path="/tithi-ai" element={<TithiAiPage />} />
             <Route
               path="/dynamic-minute"
               element={
@@ -257,16 +293,39 @@ function App() {
                 )
               }
             />
+            <Route
+              path="/admin/llm-txt"
+              element={
+                Cookies.get("email") === "paragshah.devac@gmail.com" ? (
+                  <LlmTxtEditorPage />
+                ) : (
+                  <Navigate to="/agents_page" replace />
+                )
+              }
+            />
             <Route path="/call-logs" element={<CallLogs />} />
             <Route path="/channel-partner" element={<ChannelPartner />} />
             <Route path="/channel-partner-users" element={<ChannelPartnerUsers />} />
             <Route path="/channel-partner-connect" element={<ChannelPartnerConnect />} />
             <Route path="/channel-partner-profile" element={<ChannelPartnerProfile />} />
+            <Route path="/channel-partner-ai-pack" element={<ChannelPartnerAiPack />} />
+            <Route path="/asa-how-it-works" element={<AsaHowItWorksPage />} />
+            <Route path="/admin/ai-packs" element={<AdminAiPacksPage />} />
             <Route
               path="/admin/customer-care-head-users"
               element={
                 Cookies.get("email") === "paragshah.devac@gmail.com" ? (
                   <AdminCustomerCareHeadUsers />
+                ) : (
+                  <Navigate to="/agents_page" replace />
+                )
+              }
+            />
+            <Route
+              path="/admin/tithi-calendars"
+              element={
+                Cookies.get("email") === "paragshah.devac@gmail.com" ? (
+                  <TithiCalendarsPage />
                 ) : (
                   <Navigate to="/agents_page" replace />
                 )
@@ -283,6 +342,66 @@ function App() {
               }
             />
             <Route
+              path="/admin/plan-management"
+              element={
+                canAccessPlanManagement() ? (
+                  <AdminPlanManagementPage />
+                ) : (
+                  <Navigate to="/agents_page" replace />
+                )
+              }
+            />
+            <Route
+              path="/admin/dynamic-plans"
+              element={
+                canAccessPlanManagement() ? (
+                  <AdminDynamicPlansPage />
+                ) : (
+                  <Navigate to="/agents_page" replace />
+                )
+              }
+            />
+            <Route
+              path="/channel-partner/p100"
+              element={
+                canAccessChannelPartnerP100() ? (
+                  <ChannelPartnerP100Page />
+                ) : (
+                  <Navigate to="/agents_page" replace />
+                )
+              }
+            />
+            <Route
+              path="/admin/p100"
+              element={
+                canAccessAdminP100() ? (
+                  <AdminP100Page />
+                ) : (
+                  <Navigate to="/agents_page" replace />
+                )
+              }
+            />
+            <Route
+              path="/csi/p100-network"
+              element={
+                canAccessCsiP100() ? (
+                  <CsiP100NetworkPage />
+                ) : (
+                  <Navigate to="/agents_page" replace />
+                )
+              }
+            />
+            <Route
+              path="/sales-csi-network"
+              element={
+                canAccessSalesCsiNetwork() ? (
+                  <SalesCsiNetworkPage />
+                ) : (
+                  <Navigate to="/agents_page" replace />
+                )
+              }
+            />
+            <Route
               path="/admin/enquiry-data"
               element={
                 Cookies.get("role") === "admin" &&
@@ -293,6 +412,25 @@ function App() {
                 )
               }
             />
+            <Route
+              path="/telephony"
+              element={
+                Cookies.get("role") === "admin" ? (
+                  <TelephonyLayout />
+                ) : (
+                  <Navigate to="/agents_page" replace />
+                )
+              }
+            >
+              <Route index element={<TelephonyOverview />} />
+              <Route path="vobiz/buy" element={<VobizBuyPage />} />
+              <Route path="vobiz/numbers" element={<VobizNumbersPage />} />
+              <Route path="plivo/buy" element={<PlivoBuyPage />} />
+              <Route path="plivo/purchases" element={<PlivoPurchasesPage />} />
+              <Route path="dids" element={<AllDidsPage />} />
+              <Route path="mapping" element={<UserMappingPage />} />
+              <Route path="ai-call" element={<TelephonyAiCallPage />} />
+            </Route>
             <Route
               path="/settings/assigned-numbers"
               element={
@@ -334,14 +472,33 @@ function App() {
               }
             />
             <Route
+              path="/settings/value-add-services"
+              element={
+                Cookies.get("role") === "admin" ? (
+                  <ValueAddServicesPage />
+                ) : (
+                  <Navigate to="/agents_page" replace />
+                )
+              }
+            />
+            <Route
+              path="/settings/buy-services"
+              element={
+                Cookies.get("role") === "admin" ? (
+                  <ValueAddServicesPage />
+                ) : (
+                  <Navigate to="/agents_page" replace />
+                )
+              }
+            />
+            <Route
               path="/channel-partner-minute-transactions"
               element={<ChannelPartnerMinuteTransactions />}
             />
             <Route
               path="/bde/agents"
               element={
-                Cookies.get("role") === "admin" &&
-                Cookies.get("email") === "paragshah.devac@gmail.com" ? (
+                canAccessBdeAgentsPage() ? (
                   <BdeAgentsPage />
                 ) : (
                   <Navigate to="/dashboard" replace />
@@ -351,8 +508,7 @@ function App() {
             <Route
               path="/bde/agents/:id/edit"
               element={
-                Cookies.get("role") === "admin" &&
-                Cookies.get("email") === "paragshah.devac@gmail.com" ? (
+                canAccessBdeAgentsPage() ? (
                   <BdeAgentEditPage />
                 ) : (
                   <Navigate to="/dashboard" replace />

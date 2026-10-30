@@ -36,6 +36,7 @@ export default function CertifiedAITrainingPage() {
     name: "",
     email: "",
     contact_no: "",
+    customer_care_head_no: "",
     password: "",
     confirmPassword: "",
   });
@@ -501,6 +502,22 @@ export default function CertifiedAITrainingPage() {
                 />
               </div>
               <div>
+                <label className="text-sm font-semibold text-slate-700">Customer Care Head No</label>
+                <input
+                  type="text"
+                  value={formValues.customer_care_head_no}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, "");
+                    if (value.length <= 10) {
+                      setFormValues((v) => ({ ...v, customer_care_head_no: value }));
+                    }
+                  }}
+                  maxLength={10}
+                  className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
+                  placeholder="Enter customer care head number"
+                />
+              </div>
+              <div>
                 <label className="text-sm font-semibold text-slate-700">Password</label>
                 <input
                   type="password"
@@ -549,6 +566,7 @@ export default function CertifiedAITrainingPage() {
                       name: formValues.name,
                       email: formValues.email,
                       contact_no: formValues.contact_no,
+                      customer_care_head_no: formValues.customer_care_head_no,
                       password: formValues.password,
                       confirmPassword: formValues.confirmPassword,
                       minute: "10",

@@ -120,6 +120,7 @@ export default function ExamInfo() {
   const EXAM_FEE = 199;
   const WEBINAR_FEE = 1999;
   const TUTOR_TRAINING_URL = "https://training.infinitybrains.com/";
+
   
   const urlEmail = useMemo(() => {
     const emailParam = searchParams.get("email");
@@ -141,6 +142,7 @@ export default function ExamInfo() {
     name: "",
     email: "",
     contact_no: "",
+    customer_care_head_no: "",
     password: "",
     confirmPassword: "",
   });
@@ -351,6 +353,7 @@ export default function ExamInfo() {
         name: name.trim(),
         email: signupEmail.trim(),
         contact_no,
+        customer_care_head_no: signupData.customer_care_head_no,
         password,
         confirmPassword,
         minute: "10",
@@ -2145,6 +2148,22 @@ export default function ExamInfo() {
                     }
                     className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
                     placeholder="you@example.com"
+                  />
+                </div>
+                <div>
+                  <label className="text-sm font-semibold text-slate-700">Customer Care Head No</label>
+                  <input
+                    type="text"
+                    value={signupData.customer_care_head_no}
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/\D/g, "");
+                      if (value.length <= 10) {
+                        setSignupData((v) => ({ ...v, customer_care_head_no: value }));
+                      }
+                    }}
+                    maxLength={10}
+                    className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+                    placeholder="Enter customer care head number"
                   />
                 </div>
                 <div>

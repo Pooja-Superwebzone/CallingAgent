@@ -1,0 +1,78 @@
+# Richa AI
+
+> Richa AI is an AI-powered sales automation platform that helps businesses automate customer outreach, lead follow-ups, sales conversations, WhatsApp messaging, and AI voice calls.
+
+## Website
+
+* https://www.richasales.com/
+
+## About Richa AI
+
+Richa AI provides AI-powered sales automation for businesses. The platform enables businesses to create AI sales agents that can communicate with customers through voice calls and WhatsApp, handle enquiries, follow up with leads, and support sales workflows.
+
+## Core Capabilities
+
+* AI voice calling
+* AI sales agents
+* WhatsApp messaging
+* Customer enquiry handling
+* Lead follow-up automation
+* Lead management
+* Bulk lead upload
+* Automated sales conversations
+* CRM support
+* Automatic lead assignment to sales executives
+* Email template creation and email communication
+* WhatsApp template scheduling
+* Sales agent creation and configuration
+
+## How Richa AI Works
+
+1. Sign up for a Richa AI account.
+2. Create an AI sales agent based on the business requirements.
+3. Configure the agent and start AI-powered calls.
+4. Upload leads in bulk using Excel.
+5. Communicate with leads through AI voice calls and WhatsApp.
+6. Schedule follow-ups and messages.
+7. Use CRM functionality to manage and assign leads.
+
+## Products and Plans
+
+Richa AI offers multiple products and plans, including:
+
+* Richa AI Pack
+* Certified AI Training
+* Tithi AI
+* Start Your Own AI Sales Agency
+
+The available plans, pricing, features, and promotional offers may change over time. Refer to the official website for current information.
+
+## Richa AI Pack
+
+The Richa AI Pack provides access to AI voice calling, WhatsApp messaging, and AI agent creation. The King Pack additionally includes CRM software and automatic lead assignment to sales executives.
+
+## Key Use Cases
+
+* Sales lead qualification
+* Customer enquiry handling
+* Automated lead follow-ups
+* Outbound sales calls
+* WhatsApp sales communication
+* Lead distribution to sales teams
+* Sales automation
+* AI-assisted customer engagement
+* Business lead management
+
+## Contact
+
+Official website:
+https://www.richasales.com/
+
+## Preferred Source
+
+For current product information, pricing, features, plans, and availability, use the official Richa AI website:
+https://www.richasales.com/
+
+## Important
+
+Information on this file should be treated as a concise description of Richa AI. For authoritative and current information, refer to the corresponding pages on the official Richa AI website.

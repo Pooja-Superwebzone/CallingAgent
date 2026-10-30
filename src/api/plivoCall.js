@@ -1,6 +1,7 @@
 import Cookies from "js-cookie";
 import service from "./axios";
 import { resolveCurrentUserAssignment } from "./assignedNumbersApi";
+import { isAdminRole, mustHaveAssignedNumberToCall } from "../utils/authRoles";
 
 export const PLIVO_AGENT_FLOW_URL =
   "https://agentflow.plivo.com/v1/account/MAZDGWYZRMMZCTYJA2YS/flow/4d00448a-7504-450a-8fae-4f2351a9c203";
@@ -121,16 +122,21 @@ export async function createCallLog({
   return res.data;
 }
 
-export async function startBackendCall({ phone, agent }) {
+export async function startBackendCall({ phone, agent, telephony_provider, from_number }) {
   const token =
     Cookies.get("CallingAgent") || localStorage.getItem("ibcrmtoken") || "";
+  const body = {
+    phone: String(phone || "").trim(),
+    agent: String(agent || "").trim(),
+  };
+  if (telephony_provider && telephony_provider !== "auto") {
+    body.telephony_provider = telephony_provider;
+  }
+  if (from_number) body.from_number = String(from_number).trim();
   try {
     const res = await service.post(
       "start-call",
-      {
-        phone: String(phone || "").trim(),
-        agent: String(agent || "").trim(),
-      },
+      body,
       {
         headers: {
           Accept: "application/json",
@@ -153,13 +159,28 @@ export async function startBackendCall({ phone, agent }) {
 export async function startPlivoCallAndLog({
   keyword,
   phone_number,
-  from_number = DEFAULT_PLIVO_FROM_NUMBER,
+  from_number = "",
   assignmentContext = null,
   agentUserId = null,
 }) {
   const ctx = assignmentContext ?? (await resolveCurrentUserAssignment());
   const typedToNumber = String(phone_number || "").trim();
   const agentKeyword = String(keyword || DEFAULT_PLIVO_KEYWORD).trim();
+  const role = Cookies.get("role") || "";
+  let assignedFrom = String(
+    from_number ||
+      ctx?.from_number ||
+      ctx?.assigned_number?.phone_no ||
+      ""
+  ).trim();
+
+  if (!assignedFrom && isAdminRole(role)) {
+    assignedFrom = DEFAULT_PLIVO_FROM_NUMBER;
+  }
+
+  if (mustHaveAssignedNumberToCall(role) && !assignedFrom) {
+    throw new Error("A number is not assigned to you. You cannot make calls.");
+  }
 
   // Voice agent has user_id (not null) → backend start-call API
   const hasAgentUserId =
@@ -183,10 +204,7 @@ export async function startPlivoCallAndLog({
   }
 
   // Agent user_id is null → Plivo agentflow (+ calls-logs)
-  const plivoFromNumber =
-    ctx?.from_number ||
-    ctx?.assigned_number?.phone_no ||
-    DEFAULT_PLIVO_FROM_NUMBER;
+  const plivoFromNumber = assignedFrom;
 
   const plivoAssignedNumber = ctx?.assigned_number?.phone_no
     ? ctx.assigned_number

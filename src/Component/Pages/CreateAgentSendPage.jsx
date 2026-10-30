@@ -542,7 +542,7 @@ export default function CreateAgentSendPage() {
     <div className="p-4 sm:p-6">
       <div className="mx-auto max-w-sd bg-white rounded-xl shadow p-6">
         <div className="flex flex-col sm:flex-row justify-between items-center mb-6 gap-2">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-800">Create Agent</h2>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-800">Send two way call</h2>
 
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">

@@ -33,8 +33,11 @@ import {
   FiPhone,
   FiUser,
   FiMail,
+  FiFileText,
+  FiCalendar,
 } from "react-icons/fi";
 import ContactFormModal from "./ContactFormModal";
+import { isSalesPersonLike, isSalesPersonRole } from "../../utils/authRoles";
 import { BiLogoWhatsapp } from "react-icons/bi";
 import { IoCallOutline } from "react-icons/io5";
 import { BiPhoneCall } from "react-icons/bi";
@@ -134,10 +137,8 @@ const Sidebar = () => {
   const isRestrictedUser = isRestrictedAdmin || isRestrictedChannelPartner;
 
   const normalizedRole = String(role || "").trim().toLowerCase();
-  const isSalesPerson =
-    twilioUser === 0 &&
-    normalizedRole !== "admin" &&
-    normalizedRole !== "channelpartner";
+  const isSalesPerson = isSalesPersonLike(normalizedRole, twilioUser);
+  const canOpenOwnNetwork = isSalesPersonRole(normalizedRole);
 
   const normalizeAssetUrl = (value) => {
     if (!value) return "";
@@ -320,24 +321,22 @@ const Sidebar = () => {
         <ul className="mt-6 space-y-2 px-4">
           {role === "channelpartner" ? (
             <>
-              {twilioUser === 1 && (
-                <li>
-                  <button
-                    onClick={() => {
-                      navigate("/minutes");
-                      setMobileOpen(false);
-                    }}
-                    className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
-                      location.pathname === "/minutes"
-                        ? "bg-gray-700 text-gray-300"
-                        : "hover:bg-gray-700 text-gray-300"
-                    }`}
-                  >
-                    <FiClock size={18} className="flex-shrink-0" />
-                    <span className="whitespace-nowrap">Add Talktime</span>
-                  </button>
-                </li>
-              )}
+              <li>
+                <button
+                  onClick={() => {
+                    navigate("/minutes");
+                    setMobileOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                    location.pathname === "/minutes"
+                      ? "bg-gray-700 text-gray-300"
+                      : "hover:bg-gray-700 text-gray-300"
+                  }`}
+                >
+                  <FiClock size={18} className="flex-shrink-0" />
+                  <span className="whitespace-nowrap">Add Talktime</span>
+                </button>
+              </li>
 
               <li>
                 <button
@@ -370,6 +369,40 @@ const Sidebar = () => {
                 >
                   <FaUsers size={18} />
                   Users
+                </button>
+              </li>
+
+              <li>
+                <button
+                  onClick={() => {
+                    navigate("/channel-partner-ai-pack");
+                    setMobileOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                    location.pathname === "/channel-partner-ai-pack"
+                      ? "bg-gray-700 text-gray-300"
+                      : "hover:bg-gray-700 text-gray-300"
+                  }`}
+                >
+                  <Bot size={18} />
+                  AI Pack
+                </button>
+              </li>
+
+              <li>
+                <button
+                  onClick={() => {
+                    navigate("/channel-partner/p100");
+                    setMobileOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                    location.pathname === "/channel-partner/p100"
+                      ? "bg-gray-700 text-gray-300"
+                      : "hover:bg-gray-700 text-gray-300"
+                  }`}
+                >
+                  <FiFileText size={18} />
+                  <span className="whitespace-nowrap">P100</span>
                 </button>
               </li>
 
@@ -414,7 +447,8 @@ const Sidebar = () => {
                     setMobileOpen(false);
                   }}
                   className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
-                    location.pathname === "/agents_page"
+                    location.pathname === "/agents_page" ||
+                    location.pathname.startsWith("/agents/")
                       ? "bg-gray-700 text-gray-300"
                       : "hover:bg-gray-700 text-gray-300"
                   }`}
@@ -594,6 +628,23 @@ const Sidebar = () => {
               <li>
                 <button
                   onClick={() => {
+                    navigate("/settings/buy-services");
+                    setMobileOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                    location.pathname === "/settings/buy-services"
+                      ? "bg-gray-700 text-gray-300"
+                      : "hover:bg-gray-700 text-gray-300"
+                  }`}
+                >
+                  <FiGift size={18} className="flex-shrink-0" />
+                  <span className="whitespace-nowrap">Buy Services</span>
+                </button>
+              </li>
+
+              <li>
+                <button
+                  onClick={() => {
                     navigate("/tutorial");
                     setMobileOpen(false);
                   }}
@@ -635,6 +686,25 @@ const Sidebar = () => {
                   >
                     <FiCreditCard size={18} className="flex-shrink-0" />
                     <span className="whitespace-nowrap">Upgrade Plan</span>
+                  </button>
+                </li>
+              )}
+
+              {twilioUser === 1 && (
+                <li>
+                  <button
+                    onClick={() => {
+                      navigate("/tithi-ai");
+                      setMobileOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                      location.pathname === "/tithi-ai"
+                        ? "bg-gray-700 text-gray-300"
+                        : "hover:bg-gray-700 text-gray-300"
+                    }`}
+                  >
+                    <Bot size={18} className="flex-shrink-0" />
+                    <span className="whitespace-nowrap">Tithi AI</span>
                   </button>
                 </li>
               )}
@@ -725,8 +795,8 @@ const Sidebar = () => {
                     : "hover:bg-gray-700 text-gray-300"
                 }`}
               >
-                <FaMagento size={18} />
-                Create Agent
+                <BsChatTextFill size={18} className="flex-shrink-0" />
+                <span className="whitespace-nowrap">Send two way call</span>
               </button>
             </li>
           )}
@@ -763,6 +833,63 @@ const Sidebar = () => {
               >
                 <FiClock size={18} className="flex-shrink-0" />
                 <span className="whitespace-nowrap">Add Talktime</span>
+              </button>
+            </li>
+          )}
+
+          {isParagAdmin && (
+            <li>
+              <button
+                onClick={() => {
+                  navigate("/admin/plan-management");
+                  setMobileOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                  location.pathname === "/admin/plan-management"
+                    ? "bg-gray-700 text-gray-300"
+                    : "hover:bg-gray-700 text-gray-300"
+                }`}
+              >
+                <FiCreditCard size={18} className="flex-shrink-0" />
+                <span className="whitespace-nowrap">Plan Management</span>
+              </button>
+            </li>
+          )}
+
+          {isParagAdmin && (
+            <li>
+              <button
+                onClick={() => {
+                  navigate("/admin/dynamic-plans");
+                  setMobileOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                  location.pathname === "/admin/dynamic-plans"
+                    ? "bg-gray-700 text-gray-300"
+                    : "hover:bg-gray-700 text-gray-300"
+                }`}
+              >
+                <FaLayerGroup size={18} className="flex-shrink-0" />
+                <span className="whitespace-nowrap">Dynamic Plans</span>
+              </button>
+            </li>
+          )}
+
+          {isParagAdmin && (
+            <li>
+              <button
+                onClick={() => {
+                  navigate("/sales-csi-network");
+                  setMobileOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                  location.pathname === "/sales-csi-network"
+                    ? "bg-gray-700 text-gray-300"
+                    : "hover:bg-gray-700 text-gray-300"
+                }`}
+              >
+                <FaUsers size={18} className="flex-shrink-0" />
+                <span className="whitespace-nowrap">Sales & CSI Network</span>
               </button>
             </li>
           )}
@@ -828,6 +955,25 @@ const Sidebar = () => {
             <li>
               <button
                 onClick={() => {
+                  navigate("/admin/tithi-calendars");
+                  setMobileOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                  location.pathname === "/admin/tithi-calendars"
+                    ? "bg-gray-700 text-gray-300"
+                    : "hover:bg-gray-700 text-gray-300"
+                }`}
+              >
+                <FiCalendar size={18} className="flex-shrink-0" />
+                <span className="whitespace-nowrap">Tithi Calendars</span>
+              </button>
+            </li>
+          )}
+
+          {role === "admin" && Cookies.get("email") === "paragshah.devac@gmail.com" && (
+            <li>
+              <button
+                onClick={() => {
                   navigate("/admin/enquiry-data");
                   setMobileOpen(false);
                 }}
@@ -859,6 +1005,55 @@ const Sidebar = () => {
                 <FaUsers size={18} />
                 Users Documents
               </button>
+            </li>
+          )}
+
+          {role === "admin" && (
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  navigate("/telephony");
+                  setMobileOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                  location.pathname.startsWith("/telephony")
+                    ? "bg-gray-700 text-gray-300"
+                    : "hover:bg-gray-700 text-gray-300"
+                }`}
+              >
+                <FiPhone size={18} className="flex-shrink-0" />
+                <span className="whitespace-nowrap">Telephony</span>
+              </button>
+              {location.pathname.startsWith("/telephony") && (
+                <ul className="mt-1 ml-6 space-y-1 text-sm text-gray-400">
+                  {[
+                    ["/telephony", "Overview"],
+                    ["/telephony/vobiz/buy", "Vobiz · Buy numbers"],
+                    ["/telephony/vobiz/numbers", "Vobiz · My numbers"],
+                    ["/telephony/plivo/buy", "Plivo · Buy numbers"],
+                    ["/telephony/plivo/purchases", "Plivo · Purchases"],
+                    ["/telephony/dids", "All DIDs"],
+                    ["/telephony/mapping", "User mapping"],
+                    ["/telephony/ai-call", "AI Call"],
+                  ].map(([path, label]) => (
+                    <li key={path}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigate(path);
+                          setMobileOpen(false);
+                        }}
+                        className={`w-full text-left px-3 py-1.5 rounded-md ${
+                          location.pathname === path ? "bg-gray-700 text-gray-200" : "hover:bg-gray-700"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </li>
           )}
 
@@ -897,10 +1092,27 @@ const Sidebar = () => {
                   <span className="whitespace-nowrap">Buy Number</span>
                 </button>
               </li>
+              <li>
+                <button
+                  onClick={() => {
+                    navigate("/settings/value-add-services");
+                    setMobileOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                    location.pathname === "/settings/value-add-services"
+                      ? "bg-gray-700 text-gray-300"
+                      : "hover:bg-gray-700 text-gray-300"
+                  }`}
+                >
+                  <FiGift size={18} className="flex-shrink-0" />
+                  <span className="whitespace-nowrap">Value Added Services</span>
+                </button>
+              </li>
             </>
           )}
 
           {role === "admin" && Cookies.get("email") !== "paragshah.devac@gmail.com" && (
+            <>
             <li>
               <button
                 onClick={() => {
@@ -915,6 +1127,61 @@ const Sidebar = () => {
               >
                 <FiPhone size={18} className="flex-shrink-0" />
                 <span className="whitespace-nowrap">Buy Number</span>
+              </button>
+            </li>
+            <li>
+              <button
+                onClick={() => {
+                  navigate("/settings/buy-services");
+                  setMobileOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                  location.pathname === "/settings/buy-services"
+                    ? "bg-gray-700 text-gray-300"
+                    : "hover:bg-gray-700 text-gray-300"
+                }`}
+              >
+                <FiGift size={18} className="flex-shrink-0" />
+                <span className="whitespace-nowrap">Buy Services</span>
+              </button>
+            </li>
+            </>
+          )}
+
+          {role === "admin" && (
+            <li>
+              <button
+                onClick={() => {
+                  navigate("/admin/ai-packs");
+                  setMobileOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                  location.pathname === "/admin/ai-packs"
+                    ? "bg-gray-700 text-gray-300"
+                    : "hover:bg-gray-700 text-gray-300"
+                }`}
+              >
+                <Bot size={18} />
+                AI Packs
+              </button>
+            </li>
+          )}
+
+          {role === "admin" && (
+            <li>
+              <button
+                onClick={() => {
+                  navigate("/admin/p100");
+                  setMobileOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                  location.pathname === "/admin/p100"
+                    ? "bg-gray-700 text-gray-300"
+                    : "hover:bg-gray-700 text-gray-300"
+                }`}
+              >
+                <FiFileText size={18} />
+                P100
               </button>
             </li>
           )}
@@ -934,6 +1201,25 @@ const Sidebar = () => {
               >
                 <FaUsers size={18} />
                 Users
+              </button>
+            </li>
+          )}
+
+          {role === "channelpartner" && (
+            <li>
+              <button
+                onClick={() => {
+                  navigate("/asa-how-it-works");
+                  setMobileOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                  location.pathname === "/asa-how-it-works"
+                    ? "bg-gray-700 text-gray-300"
+                    : "hover:bg-gray-700 text-gray-300"
+                }`}
+              >
+                <FiFileText size={18} />
+                ASA How it works
               </button>
             </li>
           )}
@@ -1016,6 +1302,25 @@ const Sidebar = () => {
               >
                 <FiSmile size={18} className="flex-shrink-0" />
                 Language
+              </button>
+            </li>
+          )}
+
+          {Cookies.get("email") == "paragshah.devac@gmail.com" && (
+            <li>
+              <button
+                onClick={() => {
+                  navigate("/admin/llm-txt");
+                  setMobileOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                  location.pathname === "/admin/llm-txt"
+                    ? "bg-gray-700 text-gray-300"
+                    : "hover:bg-gray-700 text-gray-300"
+                }`}
+              >
+                <FiFileText size={18} className="flex-shrink-0" />
+                <span className="whitespace-nowrap">LLM.txt</span>
               </button>
             </li>
           )}
@@ -1164,7 +1469,45 @@ const Sidebar = () => {
             </li>
           )}
 
-          {/* Send two way call (sales person — replaces conversation call) */}
+          {normalizedRole === "csi" && (
+            <li>
+              <button
+                onClick={() => {
+                  navigate("/csi/p100-network");
+                  setMobileOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                  location.pathname === "/csi/p100-network"
+                    ? "bg-gray-700 text-gray-300"
+                    : "hover:bg-gray-700 text-gray-300"
+                }`}
+              >
+                <FiFileText size={18} className="flex-shrink-0" />
+                <span className="whitespace-nowrap">P100 network</span>
+              </button>
+            </li>
+          )}
+
+          {canOpenOwnNetwork && (
+            <li>
+              <button
+                onClick={() => {
+                  navigate("/sales-csi-network");
+                  setMobileOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                  location.pathname === "/sales-csi-network"
+                    ? "bg-gray-700 text-gray-300"
+                    : "hover:bg-gray-700 text-gray-300"
+                }`}
+              >
+                <FaUsers size={18} className="flex-shrink-0" />
+                <span className="whitespace-nowrap">My Network</span>
+              </button>
+            </li>
+          )}
+
+          {/* Send two way call (sales person / CSI) */}
           {isSalesPerson && (
             <li>
               <button
@@ -1180,6 +1523,26 @@ const Sidebar = () => {
               >
                 <BsChatTextFill size={18} className="flex-shrink-0" />
                 <span className="whitespace-nowrap">Send two way call</span>
+              </button>
+            </li>
+          )}
+
+          {isSalesPerson && (
+            <li>
+              <button
+                onClick={() => {
+                  navigate("/agents_page");
+                  setMobileOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                  location.pathname === "/agents_page" ||
+                  location.pathname.startsWith("/agents/")
+                    ? "bg-gray-700 text-gray-300"
+                    : "hover:bg-gray-700 text-gray-300"
+                }`}
+              >
+                <FaMagento size={18} />
+                Agents
               </button>
             </li>
           )}
@@ -1359,6 +1722,25 @@ const Sidebar = () => {
               >
                 <FiCreditCard size={18} className="flex-shrink-0" />
                 <span className="whitespace-nowrap">Upgrade Plan</span>
+              </button>
+            </li>
+          )}
+
+          {twilioUser === 1 && (
+            <li>
+              <button
+                onClick={() => {
+                  navigate("/tithi-ai");
+                  setMobileOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                  location.pathname === "/tithi-ai"
+                    ? "bg-gray-700 text-gray-300"
+                    : "hover:bg-gray-700 text-gray-300"
+                }`}
+              >
+                <Bot size={18} className="flex-shrink-0" />
+                <span className="whitespace-nowrap">Tithi AI</span>
               </button>
             </li>
           )}
@@ -1683,9 +2065,12 @@ const Sidebar = () => {
         )}
 
         {showCompleteProfileModal && isRestrictedAdmin ? (
-          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 px-4">
-            <div className="relative w-full max-w-2xl rounded-3xl bg-white shadow-2xl overflow-hidden">
-              <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-6 py-5">
+          <div
+            className="fixed inset-0 z-[9999] overflow-y-auto overscroll-y-contain bg-black/70 px-4 py-4 sm:py-8 touch-pan-y"
+            style={{ WebkitOverflowScrolling: "touch" }}
+          >
+            <div className="mx-auto flex w-full max-w-2xl min-h-0 flex-col rounded-3xl bg-white shadow-2xl max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-4rem)]">
+              <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 px-6 py-5">
                 <div>
                   <h2 className="text-xl font-bold text-slate-900">Complete your profile</h2>
                   <p className="mt-1 text-sm text-slate-600">
@@ -1703,7 +2088,7 @@ const Sidebar = () => {
                 </button>
               </div>
 
-              <div className="px-6 py-6 space-y-5">
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-6 py-6 space-y-5 touch-pan-y">
                 {userDocsLoading ? (
                   <div className="py-8 text-center text-slate-600">Loading…</div>
                 ) : null}
@@ -1810,7 +2195,7 @@ const Sidebar = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 border-t border-slate-200 px-6 py-5">
+              <div className="flex shrink-0 items-center justify-end gap-2 border-t border-slate-200 px-6 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
                 <button
                   type="button"
                   onClick={saveUsersDocuments}

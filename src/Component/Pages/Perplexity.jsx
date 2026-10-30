@@ -5,9 +5,17 @@ import * as XLSX from "xlsx";
 import { PhoneNumberUtil, PhoneNumberFormat } from "google-libphonenumber";
 import service from "../../api/axios";
 import { startPlivoCallAndLog, resolveCurrentUserAssignment } from "../../api/plivoCall";
+import { startPerplexityCallExcel } from "../../hooks/useAuth";
+import {
+  isSalesPersonLike,
+  isSalesPersonRole,
+  mustHaveAssignedNumberToCall,
+} from "../../utils/authRoles";
 
 const BULK_CALL_DELAY_MS = 2000;
 const PHONE_HEADERS = ["phone", "number", "mobile", "contact", "whatsapp"];
+/** Soft guard only; salesperson/CSI bulk uses backend start-call-excel (no 25-row cap). */
+const MAX_EXCEL_PHONE_ROWS = 500;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -21,6 +29,7 @@ export default function Perplexity() {
   const [selectedVoiceAgentId, setSelectedVoiceAgentId] = useState("");
   const [selectedVoiceAgentKeyword, setSelectedVoiceAgentKeyword] = useState("");
   const [excelFile, setExcelFile] = useState(null);
+  const [excelPhoneCount, setExcelPhoneCount] = useState(0);
   const [fileError, setFileError] = useState("");
   const fileInputRef = useRef(null);
   const [countries, setCountries] = useState([]);
@@ -35,10 +44,15 @@ export default function Perplexity() {
   const [loadingAssignment, setLoadingAssignment] = useState(true);
 
   const isSalesPerson = useMemo(() => {
-    const role = String(Cookies.get("role") || "").trim().toLowerCase();
+    const role = Cookies.get("role") || "";
     const twilioUser = Number(Cookies.get("twilio_user") || "0");
-    return twilioUser === 0 && role !== "admin" && role !== "channelpartner";
+    return isSalesPersonLike(role, twilioUser);
   }, []);
+
+  const requiresAssignedNumber = useMemo(
+    () => mustHaveAssignedNumberToCall(Cookies.get("role") || ""),
+    []
+  );
 
   useEffect(() => {
     const loadVoiceAgents = async () => {
@@ -69,7 +83,10 @@ export default function Perplexity() {
       setLoadingAssignment(true);
       try {
         const ctx = await resolveCurrentUserAssignment();
-        setAssignedNumber(ctx?.assigned_number?.phone_no || "");
+        const phone = String(
+          ctx?.assigned_number?.phone_no || ctx?.from_number || ""
+        ).trim();
+        setAssignedNumber(phone);
         setTransferNumber(ctx?.transfer_number || "");
       } catch (err) {
         console.warn("Could not load assigned number:", err);
@@ -176,8 +193,43 @@ export default function Perplexity() {
     return digits.length >= 10 ? `+${digits}` : null;
   };
 
+  const cellToRawString = (cell) => {
+    if (cell == null || cell === "") return "";
+    if (typeof cell === "number" && Number.isFinite(cell)) {
+      return String(Math.trunc(cell));
+    }
+    return String(cell).trim();
+  };
+
+  /** Read every populated row/column (Excel !ref often stops at ~25 rows after paste). */
+  const sheetToRowMatrix = (sheet) => {
+    if (!sheet) return [];
+    let maxRow = 0;
+    let maxCol = 0;
+    for (const key of Object.keys(sheet)) {
+      if (key.startsWith("!")) continue;
+      const { r, c } = XLSX.utils.decode_cell(key);
+      if (r > maxRow) maxRow = r;
+      if (c > maxCol) maxCol = c;
+    }
+    if (maxRow === 0 && maxCol === 0) {
+      return XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+    }
+    const rows = [];
+    for (let r = 0; r <= maxRow; r++) {
+      const row = [];
+      for (let c = 0; c <= maxCol; c++) {
+        const addr = XLSX.utils.encode_cell({ r, c });
+        const cell = sheet[addr];
+        row.push(cell != null && cell.v != null && cell.v !== "" ? cell.v : "");
+      }
+      rows.push(row);
+    }
+    return rows;
+  };
+
   const normalizePhoneFromCell = (cell) => {
-    const raw = String(cell ?? "").trim();
+    const raw = cellToRawString(cell);
     if (!raw) return null;
     return parseAndValidateToE164(raw, countryCode) || formatPhoneFallback(raw);
   };
@@ -190,14 +242,16 @@ export default function Perplexity() {
           const data = new Uint8Array(event.target.result);
           const workbook = XLSX.read(data, { type: "array" });
           const sheet = workbook.Sheets[workbook.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+          const rows = sheetToRowMatrix(sheet);
 
           if (!rows.length) {
             reject(new Error("Excel file is empty"));
             return;
           }
 
-          const headers = (rows[0] || []).map((h) => String(h || "").trim().toLowerCase());
+          const headers = (rows[0] || []).map((h) =>
+            cellToRawString(h).toLowerCase()
+          );
           let colIdx = headers.findIndex((h) => PHONE_HEADERS.includes(h));
           if (colIdx < 0) colIdx = 0;
 
@@ -216,6 +270,15 @@ export default function Perplexity() {
             return;
           }
 
+          if (phones.length > MAX_EXCEL_PHONE_ROWS) {
+            reject(
+              new Error(
+                `Maximum ${MAX_EXCEL_PHONE_ROWS} numbers per Excel file. Your file has ${phones.length} valid numbers.`
+              )
+            );
+            return;
+          }
+
           resolve(phones);
         } catch (err) {
           reject(new Error(err?.message || "Failed to read Excel file"));
@@ -224,6 +287,16 @@ export default function Perplexity() {
       reader.onerror = () => reject(new Error("Failed to read Excel file"));
       reader.readAsArrayBuffer(file);
     });
+
+  const shouldUseBackendExcelBulk = (agentUserId) => {
+    if (isSalesPersonRole(Cookies.get("role") || "")) return true;
+    return (
+      agentUserId !== null &&
+      agentUserId !== undefined &&
+      String(agentUserId).trim() !== "" &&
+      String(agentUserId).trim().toLowerCase() !== "null"
+    );
+  };
 
   const runBulkCallsFromExcel = async (file, keyword, assignmentContext, agentUserId) => {
     const phones = await parsePhonesFromExcel(file);
@@ -258,6 +331,14 @@ export default function Perplexity() {
   };
 
   const validate = () => {
+    if (
+      requiresAssignedNumber &&
+      !String(assignedNumber || "").trim()
+    ) {
+      setError("A number is not assigned to you. You cannot make calls.");
+      return false;
+    }
+
     if (!selectedVoiceAgentKeyword) {
       setError("Please select an agent.");
       return false;
@@ -295,24 +376,45 @@ export default function Perplexity() {
       setSubmitting(true);
 
       const assignmentContext = await resolveCurrentUserAssignment();
+      if (
+        requiresAssignedNumber &&
+        !assignmentContext?.from_number &&
+        !assignmentContext?.assigned_number?.phone_no
+      ) {
+        toast.error("A number is not assigned to you. You cannot make calls.");
+        return;
+      }
       const selectedAgent = voiceAgents.find(
         (a) => String(a?.id) === String(selectedVoiceAgentId)
       );
       const agentUserId = selectedAgent?.user_id ?? null;
 
       if (excelFile) {
-        const result = await runBulkCallsFromExcel(
-          excelFile,
-          selectedVoiceAgentKeyword,
-          assignmentContext,
-          agentUserId
-        );
-        const logNote =
-          result.logFailed > 0 ? ` (${result.logFailed} call log(s) failed to save)` : "";
-        toast.success(
-          `Bulk calls finished: ${result.success} started, ${result.failed} failed (${result.total} total).${logNote}`
-        );
+        if (shouldUseBackendExcelBulk(agentUserId)) {
+          await startPerplexityCallExcel({
+            file: excelFile,
+            agent: selectedVoiceAgentKeyword,
+          });
+          toast.success(
+            excelPhoneCount > 0
+              ? `Bulk calls started for ${excelPhoneCount} numbers from Excel.`
+              : "Bulk calls started from Excel."
+          );
+        } else {
+          const result = await runBulkCallsFromExcel(
+            excelFile,
+            selectedVoiceAgentKeyword,
+            assignmentContext,
+            agentUserId
+          );
+          const logNote =
+            result.logFailed > 0 ? ` (${result.logFailed} call log(s) failed to save)` : "";
+          toast.success(
+            `Bulk calls finished: ${result.success} started, ${result.failed} failed (${result.total} total).${logNote}`
+          );
+        }
         setExcelFile(null);
+        setExcelPhoneCount(0);
         setFileError("");
         setMobile("");
         setError("");
@@ -354,6 +456,10 @@ export default function Perplexity() {
     }
   };
 
+  const hasAssignedNumber = Boolean(String(assignedNumber || "").trim());
+  const cannotCall =
+    requiresAssignedNumber && !loadingAssignment && !hasAssignedNumber;
+
   return (
     <div className="p-4 sm:p-6">
       <div className="mx-auto max-w-sd bg-white rounded-xl shadow p-6">
@@ -382,6 +488,12 @@ export default function Perplexity() {
             )}
           </div>
         </div>
+
+        {requiresAssignedNumber && !loadingAssignment && !hasAssignedNumber ? (
+          <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            A number is not assigned to you. You cannot make calls until a number is assigned.
+          </div>
+        ) : null}
 
         <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           <span className="font-semibold">Note</span> - Kindly keep this window open and do not switch to another window until all calls have been completed.
@@ -448,7 +560,11 @@ export default function Perplexity() {
           <div>
             <div className="text-xs text-gray-500">
               {excelFile
-                ? "Excel uploaded — each row will call Plivo Agent Flow with a 2 second gap between numbers."
+                ? shouldUseBackendExcelBulk(
+                    voiceAgents.find((a) => String(a?.id) === String(selectedVoiceAgentId))?.user_id
+                  )
+                  ? "Excel uploaded — bulk calls will be queued from your file (all rows, not limited to 25)."
+                  : "Excel uploaded — each row will call Plivo Agent Flow with a 2 second gap between numbers."
                 : "Tip: Upload Excel to call multiple numbers, or enter one mobile number above."}
             </div>
           </div>
@@ -458,22 +574,35 @@ export default function Perplexity() {
               ref={fileInputRef}
               type="file"
               accept=".xlsx,.xls"
-              onChange={(e) => {
+              onChange={async (e) => {
                 const f = e.target.files?.[0] || null;
-                setExcelFile(f);
                 setFileError("");
                 setError("");
-                if (f) setMobile("");
+                setExcelPhoneCount(0);
+                if (!f) {
+                  setExcelFile(null);
+                  return;
+                }
+                try {
+                  const phones = await parsePhonesFromExcel(f);
+                  setExcelFile(f);
+                  setExcelPhoneCount(phones.length);
+                  setMobile("");
+                } catch (err) {
+                  setExcelFile(null);
+                  setFileError(err?.message || "Failed to read Excel file");
+                  if (fileInputRef.current) fileInputRef.current.value = "";
+                }
               }}
               className="hidden"
-              disabled={submitting}
+              disabled={submitting || cannotCall}
             />
 
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
               className="px-4 py-2 text-sm bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:opacity-60"
-              disabled={submitting}
+              disabled={submitting || cannotCall}
             >
               Upload Excel
             </button>
@@ -483,6 +612,7 @@ export default function Perplexity() {
               onClick={() => {
                 setMobile("");
                 setExcelFile(null);
+                setExcelPhoneCount(0);
                 setFileError("");
                 setError("");
                 if (fileInputRef.current) fileInputRef.current.value = "";
@@ -494,7 +624,7 @@ export default function Perplexity() {
               Clear
             </button>
 
-            <button type="submit" disabled={submitting} className="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 disabled:opacity-60">
+            <button type="submit" disabled={submitting || cannotCall} className="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 disabled:opacity-60">
               {submitting && bulkProgress
                 ? `Calling ${bulkProgress.current}/${bulkProgress.total}...`
                 : submitting
@@ -509,7 +639,12 @@ export default function Perplexity() {
                 {fileError ? (
                   <span className="text-red-600">{fileError}</span>
                 ) : excelFile ? (
-                  <span>Selected Excel: <span className="font-semibold">{excelFile.name}</span></span>
+                  <span>
+                    Selected Excel: <span className="font-semibold">{excelFile.name}</span>
+                    {excelPhoneCount > 0 ? (
+                      <span className="text-gray-500"> · {excelPhoneCount} numbers</span>
+                    ) : null}
+                  </span>
                 ) : null}
               </div>
               {excelFile && (
@@ -517,6 +652,7 @@ export default function Perplexity() {
                   type="button"
                   onClick={() => {
                     setExcelFile(null);
+                    setExcelPhoneCount(0);
                     setFileError("");
                     if (fileInputRef.current) fileInputRef.current.value = "";
                   }}

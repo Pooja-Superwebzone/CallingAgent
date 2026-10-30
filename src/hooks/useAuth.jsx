@@ -626,6 +626,49 @@ export function submitCallSchedule({ day, static_script, calling_script, email_s
     });
 }
 
+export function getTithiSchedules(params = {}) {
+  const token = Cookies.get("CallingAgent") || localStorage.getItem("ibcrmtoken");
+  const query = {};
+  if (params.per_page != null) query.per_page = params.per_page;
+  if (params.page != null) query.page = params.page;
+  if (params.date_from) query.date_from = params.date_from;
+  if (params.date_to) query.date_to = params.date_to;
+
+  return service
+    .get("tithi/schedules", {
+      params: query,
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    })
+    .then((res) => res.data)
+    .catch((error) => {
+      const payload = error?.response?.data;
+      if (payload && typeof payload === "object") return payload;
+      throw new Error(error?.message || "Failed to fetch Tithi schedules.");
+    });
+}
+
+export function getTithiSchedule() {
+  return service
+    .get("tithi-ai/schedule")
+    .then((res) => res.data)
+    .catch((error) => {
+      let msg = "Failed to fetch Tithi schedule";
+      if (error.response?.data?.message) msg = error.response.data.message;
+      throw new Error(msg);
+    });
+}
+
+export function saveTithiSchedule(schedule) {
+  return service
+    .post("tithi-ai/schedule", schedule)
+    .then((res) => res.data)
+    .catch((error) => {
+      let msg = "Failed to save Tithi schedule";
+      if (error.response?.data?.message) msg = error.response.data.message;
+      throw new Error(msg);
+    });
+}
+
 
 export function sendConversationCall(payload) {
   return service
