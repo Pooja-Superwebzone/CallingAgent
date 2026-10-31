@@ -85,6 +85,7 @@ import AdminDynamicPlansPage from "./Component/Pages/AdminDynamicPlansPage";
 import SalesCsiNetworkPage from "./Component/Pages/SalesCsiNetworkPage";
 import { AdminP100Page, ChannelPartnerP100Page } from "./Component/Pages/P100Page";
 import CsiP100NetworkPage from "./Component/Pages/CsiP100NetworkPage";
+import SahayaAiPage from "./Component/Pages/SahayaAiPage";
 import { canAccessAdminP100, canAccessBdeAgentsPage, canAccessChannelPartnerP100, canAccessCsiP100, canAccessPlanManagement, canAccessSalesCsiNetwork } from "./utils/authRoles";
 
 function App() {
@@ -517,6 +518,7 @@ function App() {
             />
             <Route path="/agents-category" element={<AgentsCategoryPage />} />
             <Route path="/dashboard" element={<CallsDashboard />} />
+            <Route path="/sahaya-ai" element={<SahayaAiPage />} />
           </Route>
         )}
         {/* Catch-all */}
