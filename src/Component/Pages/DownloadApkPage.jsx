@@ -10,7 +10,7 @@ export default function DownloadApkPage() {
           Android App
         </p>
         <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-          Download Richa APK
+          Download Richa AI Store Icon
         </h1>
         <p className="mt-3 max-w-xl text-base leading-relaxed text-slate-600">
           Install the Richa Android app to manage calls, leads, and follow-ups on the go.
@@ -31,7 +31,7 @@ export default function DownloadApkPage() {
                 d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
               />
             </svg>
-            Download Richa APK
+            Download Richa AI Store Icon
           </a>
           <p className="text-xs text-slate-500">File: richa.apk · Android devices</p>
         </div>
