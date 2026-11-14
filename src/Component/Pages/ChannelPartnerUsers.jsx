@@ -34,7 +34,6 @@ export default function ChannelPartnerUsers() {
   const [page, setPage] = useState(1);
   const pageSize = 10;
 
-
   const resolveRowOmniMinute = (row) => {
     if (!row) return null;
     const om = row?.omni_minute ?? row?.omniMinute;

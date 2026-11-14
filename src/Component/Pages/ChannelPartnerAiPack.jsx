@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
 import { toast } from "react-hot-toast";
 import { createAiPackCustomer, listAiPackCustomers } from "../../api/aiPackApi";
@@ -40,6 +40,60 @@ const EMPTY_FORM = {
   customer_care_head_no: "",
 };
 
+const UPGRADE_PACKS = [
+  { id: "queen", title: "Queen pack", base: 8570, minutes: 1000, creditedMinutes: 2000 },
+  { id: "king", title: "King pack", base: 22856, minutes: 2000, creditedMinutes: 4000 },
+];
+
+const purchasedPackKey = () => {
+  const email = String(Cookies.get("email") || "asa").trim().toLowerCase();
+  return `ai_pack_purchased_${email}`;
+};
+
+export const savePurchasedAiPack = (pack) => {
+  if (!pack?.paid) return;
+  localStorage.setItem(
+    purchasedPackKey(),
+    JSON.stringify({
+      id: pack.id || "slab",
+      title: pack.title || pack.slabLabel || "AI Pack",
+      slabLabel: pack.slabLabel || "",
+      quantity: Number(pack.quantity) || 0,
+      paid: true,
+    })
+  );
+};
+
+const loadPurchasedAiPack = () => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(purchasedPackKey()) || "null");
+    if (!parsed?.paid) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+};
+
+export const commitPaidSeriesIds = (ids) => {
+  const incoming = (Array.isArray(ids) ? ids : []).map(String).filter((value) => /^\d{10}$/.test(value));
+  if (!incoming.length) return [];
+  const email = String(Cookies.get("email") || "asa").trim().toLowerCase();
+  const key = `ai_pack_series_list_${email}`;
+  let current = [];
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+    current = Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch {
+    current = [];
+  }
+  const next = [...current];
+  incoming.forEach((id) => {
+    if (!next.includes(id)) next.push(id);
+  });
+  localStorage.setItem(key, JSON.stringify(next));
+  return next;
+};
+
 const priceForExtraCustomer = (extraNumber) => {
   if (extraNumber <= 4) return 6363;
   if (extraNumber <= 9) return 5833;
@@ -69,7 +123,11 @@ export default function ChannelPartnerAiPack({ embedded = false }) {
     pack: "richa",
     password: "",
   });
+  const [upgradePack, setUpgradePack] = useState("queen");
+  const [payingUpgrade, setPayingUpgrade] = useState(false);
+  const [purchasedPack, setPurchasedPack] = useState(loadPurchasedAiPack);
   const location = useLocation();
+  const navigate = useNavigate();
 
   const loadCustomers = async () => {
     setLoading(true);
@@ -97,6 +155,9 @@ export default function ChannelPartnerAiPack({ embedded = false }) {
   }, []);
 
   const activeCustomer = customers[0] || lockedCustomer;
+  const ownsAiPack = Boolean(purchasedPack) || Boolean(activeCustomer);
+  const showSinglePackFields =
+    ownsAiPack || loggedInEmail() === "mverma2992@gmail.com";
   const seriesToShow = activeCustomer
     ? String(activeCustomer.series_number || userSeries || FIXED_SERIES_NUMBER)
     : "";
@@ -291,6 +352,96 @@ export default function ChannelPartnerAiPack({ embedded = false }) {
     }
   };
 
+  const payUpgrade = async (packId) => {
+    const selectedId = packId || upgradePack;
+    const pack = UPGRADE_PACKS.find((item) => item.id === selectedId) || UPGRADE_PACKS[0];
+    setUpgradePack(pack.id);
+    const gst = Number((pack.base * GST_RATE).toFixed(2));
+    const total = Number((pack.base + gst).toFixed(2));
+    const name = Cookies.get("name") || "ASA";
+    const email = Cookies.get("email") || "";
+    const phone = Cookies.get("contact_no") || "";
+    if (!email) {
+      toast.error("ASA email is required to start payment.");
+      return;
+    }
+    if (typeof window === "undefined" || !window.Cashfree) {
+      toast.error("Payment gateway is not ready. Please refresh and try again.");
+      return;
+    }
+    if (!window.cashfree) {
+      window.cashfree = window.Cashfree({ mode: "production" });
+    }
+
+    setPayingUpgrade(true);
+    try {
+      sessionStorage.setItem(
+        PENDING_PAYMENT_KEY,
+        JSON.stringify({
+          type: "asa_pack_upgrade",
+          packId: pack.id,
+          packTitle: pack.title,
+          minutes: pack.minutes,
+          creditedMinutes: pack.creditedMinutes,
+          email,
+          name,
+          phone,
+          baseAmount: pack.base,
+          gstAmount: gst,
+          payableAmount: total,
+        })
+      );
+      const response = await createPaymentOrder({
+        name,
+        email,
+        phoneNumber: phone,
+        totalPayment: total,
+        orderDesc: `ASA ${pack.title} payment`,
+      });
+      const paymentSessionId = response?.payment_id || "";
+      if (!paymentSessionId) throw new Error("Payment session was not created.");
+      const result = await window.cashfree.checkout({
+        paymentSessionId,
+        redirectTarget: "_self",
+      });
+      if (result?.error) throw new Error(result.error?.message || "Payment failed.");
+    } catch (error) {
+      sessionStorage.removeItem(PENDING_PAYMENT_KEY);
+      toast.error(error?.message || "Could not start payment.");
+    } finally {
+      setPayingUpgrade(false);
+    }
+  };
+
+  const renderUpgrade = (packValue) => {
+    const isRicha = String(packValue || "").trim().toLowerCase() === "richa";
+    if (!isRicha) return <span className="text-slate-400">—</span>;
+    const selected = UPGRADE_PACKS.find((item) => item.id === upgradePack) || UPGRADE_PACKS[0];
+    return (
+      <div className="flex min-w-[220px] flex-col gap-1.5">
+        <select
+          value={upgradePack}
+          onChange={(event) => setUpgradePack(event.target.value)}
+          className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs"
+        >
+          {UPGRADE_PACKS.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.title}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          disabled={payingUpgrade}
+          onClick={() => payUpgrade()}
+          className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+        >
+          {payingUpgrade ? "Starting..." : `${selected.base} + GST`}
+        </button>
+      </div>
+    );
+  };
+
   if (role !== "channelpartner") {
     return (
       <div className="p-6">
@@ -307,18 +458,43 @@ export default function ChannelPartnerAiPack({ embedded = false }) {
             <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">Channel partner</p>
             <h1 className="mt-1 text-2xl font-bold text-slate-900">AI Pack</h1>
             <p className="mt-1 text-sm text-slate-600">
-              This account has one AI Pack. Add the customer once.
+              {showSinglePackFields
+                ? "Payment is confirmed. Add the customer once."
+                : "This account has not purchased an AI Pack. Pay on Add Talktime to unlock the customer fields."}
             </p>
           </div>
         </div>
 
         <div className="mt-6">
         <div className="mb-3 rounded-2xl border border-indigo-100 bg-white px-5 py-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">Purchased</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
+            {showSinglePackFields ? "Purchased" : "Not purchased"}
+          </p>
           <h2 className="mt-1 text-xl font-bold text-slate-900">
-            AI PACK
+            {purchasedPack?.title || "AI PACK"}
           </h2>
+          {purchasedPack?.paid ? (
+            <p className="mt-1 text-sm text-slate-600">
+              Paid slab {purchasedPack.slabLabel || purchasedPack.title}
+              {purchasedPack.quantity ? ` · ${purchasedPack.quantity} serial number${purchasedPack.quantity === 1 ? "" : "s"}` : ""}.
+            </p>
+          ) : null}
         </div>
+        {!showSinglePackFields ? (
+          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+            <h3 className="text-base font-bold text-slate-900">Pay for an AI Pack</h3>
+            <p className="mt-1 text-sm text-slate-600">
+              Customer fields stay hidden until payment succeeds. Choose the existing slab on Add Talktime: 1–4, 5–9, or 10+.
+            </p>
+            <button
+              type="button"
+              onClick={() => navigate("/minutes?buy=ai-pack")}
+              className="mt-4 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+            >
+              Go to Add Talktime
+            </button>
+          </div>
+        ) : (
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
           {loading ? (
             <p className="p-6 text-sm text-slate-500">Loading customers...</p>
@@ -334,6 +510,7 @@ export default function ChannelPartnerAiPack({ embedded = false }) {
                     <th className="px-3 py-3">Cust Email ID</th>
                     <th className="px-3 py-3">Location</th>
                     <th className="px-3 py-3">AI Pack</th>
+                    <th className="px-3 py-3">Upgrade</th>
                     <th className="px-3 py-3">Password</th>
                     <th className="px-3 py-3">Activate</th>
                   </tr>
@@ -348,6 +525,7 @@ export default function ChannelPartnerAiPack({ embedded = false }) {
                       <td className="px-3 py-3">{activeCustomer.email || "—"}</td>
                       <td className="px-3 py-3">{activeCustomer.location || "—"}</td>
                       <td className="px-3 py-3 capitalize">{activeCustomer.ai_pack || activeCustomer.pack || "—"}</td>
+                      <td className="px-3 py-3">{renderUpgrade(activeCustomer.ai_pack || activeCustomer.pack)}</td>
                       <td className="px-3 py-3">{activeCustomer.password || "—"}</td>
                       <td className="px-3 py-3">
                         <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">Active</span>
@@ -375,6 +553,7 @@ export default function ChannelPartnerAiPack({ embedded = false }) {
                           <option value="tithi">Tithi</option>
                         </select>
                       </td>
+                      <td className="px-3 py-3">{renderUpgrade(draft.pack)}</td>
                       <td className="px-3 py-3">
                         <input value={draft.password} onChange={(e) => setDraft((prev) => ({ ...prev, password: e.target.value }))} className="w-32 rounded-lg border border-slate-200 px-2 py-1.5" placeholder="Password" />
                       </td>
@@ -395,6 +574,7 @@ export default function ChannelPartnerAiPack({ embedded = false }) {
             </div>
           )}
         </div>
+        )}
         </div>
 
       {showForm && (
@@ -540,14 +720,28 @@ const seriesIdsForQuantity = (owned, quantity) => {
   return ids;
 };
 
+const FLAT_SERIES_RATE_EMAIL = "manish.soni@claritygrowthadvisory.in";
+const FLAT_SERIES_RATE = 5000;
+
+const loggedInEmail = () => {
+  const raw = Cookies.get("email") || localStorage.getItem("userEmail") || "";
+  try {
+    return decodeURIComponent(String(raw)).trim().toLowerCase();
+  } catch {
+    return String(raw).trim().toLowerCase();
+  }
+};
+
+const isFlatSeriesRateUser = () => loggedInEmail() === FLAT_SERIES_RATE_EMAIL;
+
 const slabForCount = (count) => {
   if (count <= 4) return { label: "1–4", rate: 6363 };
   if (count <= 9) return { label: "5–9", rate: 5833 };
   return { label: "10+", rate: 5000 };
 };
 
-const quoteSeriesIds = (ownedCount, quantity) => {
-  const unit = slabForCount(ownedCount + quantity).rate;
+const quoteSeriesIds = (ownedCount, quantity, unitOverride) => {
+  const unit = unitOverride ?? slabForCount(ownedCount + quantity).rate;
   const subtotal = unit * quantity;
   const cgst = Number((subtotal * 0.09).toFixed(2));
   const sgst = Number((subtotal * 0.09).toFixed(2));
@@ -568,6 +762,7 @@ export function AsaSlabPurchases() {
 
   const parsedQty = Number(seriesInput);
   const seriesQty = Number.isFinite(parsedQty) ? Math.floor(parsedQty) : 0;
+  const flatSeriesRate = isFlatSeriesRateUser();
   const seriesValidation =
     seriesInput.trim() === ""
       ? "Enter how many serial numbers to add."
@@ -575,11 +770,13 @@ export function AsaSlabPurchases() {
         ? "Enter at least 1 serial number."
         : "";
   const quote = seriesValidation
-    ? { unit: priceForExtraCustomer(1), subtotal: 0, cgst: 0, sgst: 0, total: 0 }
-    : quoteSeriesIds(seriesList.length, seriesQty);
+    ? { unit: flatSeriesRate ? FLAT_SERIES_RATE : priceForExtraCustomer(1), subtotal: 0, cgst: 0, sgst: 0, total: 0 }
+    : quoteSeriesIds(seriesList.length, seriesQty, flatSeriesRate ? FLAT_SERIES_RATE : undefined);
   const upcomingIds = seriesValidation ? [] : seriesIdsForQuantity(seriesList, seriesQty);
   const purchaseCount = seriesList.length + Math.max(seriesQty, 1);
-  const activeSlab = slabForCount(purchaseCount);
+  const activeSlab = flatSeriesRate
+    ? { label: "", rate: FLAT_SERIES_RATE }
+    : slabForCount(purchaseCount);
   const unitRate = seriesValidation ? activeSlab.rate : quote.unit;
 
   const startPay = async (finalTotal, appliedCoupon) => {
@@ -595,6 +792,9 @@ export function AsaSlabPurchases() {
       if (!email || !phone) throw new Error("Email and phone are required on this account.");
       const token = Cookies.get("CallingAgent") || localStorage.getItem("ibcrmtoken") || "";
       const ids = seriesIdsForQuantity(seriesList, seriesQty);
+      const slab = flatSeriesRate
+        ? { label: "", rate: FLAT_SERIES_RATE }
+        : slabForCount(seriesList.length + seriesQty);
       sessionStorage.setItem(
         PENDING_PAYMENT_KEY,
         JSON.stringify(
@@ -604,6 +804,9 @@ export function AsaSlabPurchases() {
               seriesIds: ids,
               seriesNumber: ids[0],
               quantity: seriesQty,
+              slabLabel: slab.label,
+              unitAmount: quote.unit,
+              baseAmount: quote.subtotal,
               email,
               authToken: token,
               payableAmount: finalTotal,
@@ -620,10 +823,6 @@ export function AsaSlabPurchases() {
         orderDesc: `ASA serial number purchase x${seriesQty}`,
       });
       if (!response?.payment_id) throw new Error("Payment session was not created.");
-      const next = [...seriesList, ...ids];
-      localStorage.setItem(seriesListKey(), JSON.stringify(next));
-      setSeriesList(next);
-      setSeriesInput("10");
       const result = await window.cashfree.checkout({ paymentSessionId: response.payment_id, redirectTarget: "_self" });
       if (result?.error) throw new Error(result.error?.message || "Payment failed.");
     } catch (error) {
@@ -634,7 +833,7 @@ export function AsaSlabPurchases() {
   };
 
   return (
-    <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div id="asa-slab-purchase" className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="text-lg font-bold text-slate-900">Buy Serial Number</div>
       <div className="w-full mt-4">
         <label className="block text-sm font-semibold text-slate-700 mb-1">
@@ -658,9 +857,11 @@ export function AsaSlabPurchases() {
           </span>
         </div>
         <div className="mt-2 text-xs text-slate-500">
-          {seriesValidation
-            ? "Price follows the series slab: 1–4 at ₹6,363, 5–9 at ₹5,833, 10+ at ₹5,000, before GST."
-            : `This purchase is in the ${activeSlab.label} slab at ${formatInr(unitRate)} each, before GST. Slabs: 1–4 at ₹6,363, 5–9 at ₹5,833, 10+ at ₹5,000.`}
+          {flatSeriesRate
+            ? "₹5,000 + GST"
+            : seriesValidation
+              ? "Price follows the series slab: 1–4 at ₹6,363, 5–9 at ₹5,833, 10+ at ₹5,000, before GST."
+              : `This purchase is in the ${activeSlab.label} slab at ${formatInr(unitRate)} each, before GST. Slabs: 1–4 at ₹6,363, 5–9 at ₹5,833, 10+ at ₹5,000.`}
         </div>
         {!seriesValidation && upcomingIds.length > 0 ? (
           <div className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800">

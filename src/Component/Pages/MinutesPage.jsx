@@ -211,6 +211,14 @@ export default function MinutesPage() {
     }
   }, []);
 
+  useEffect(() => {
+    if (searchParams.get("buy") !== "ai-pack") return;
+    const timer = window.setTimeout(() => {
+      document.getElementById("asa-slab-purchase")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchParams]);
+
   const formatRate = (amount) => amount.toFixed(2);
 
   const purchaseValidation =
@@ -525,7 +533,7 @@ export default function MinutesPage() {
         /* profile plan_type remains the fallback */
       }
       setIsEnterprisePlan(enterprise);
-      localStorage.setItem("userRemainingMinutes", String(one));
+      localStorage.setItem("userRemainingMinutes", String(Number.isFinite(two) ? two : 0));
 
       const role = Cookies.get("role") || "";
       const profileRoleLower = String(

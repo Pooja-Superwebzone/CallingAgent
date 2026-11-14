@@ -17,6 +17,7 @@ import {
 } from "../../api/plivoAvailableNumbersApi";
 import { updateValueAddPaymentStatus } from "../../api/valueAddServicesApi";
 import { createAiPackCustomer } from "../../api/aiPackApi";
+import { commitPaidSeriesIds, savePurchasedAiPack } from "./ChannelPartnerAiPack";
 
 export default function PaymentResultPage() {
   const [searchParams] = useSearchParams();
@@ -114,6 +115,15 @@ export default function PaymentResultPage() {
               payment_reference: orderId || "",
             });
           }
+        } else if (pendingType === "series_id") {
+          commitPaidSeriesIds(pending?.seriesIds);
+          savePurchasedAiPack({
+            paid: true,
+            id: "slab",
+            title: pending?.slabLabel || "AI Pack",
+            slabLabel: pending?.slabLabel || "",
+            quantity: pending?.quantity,
+          });
         } else if (pendingType === "exam") {
           // no server-side action required; just route user
         } else {
@@ -178,7 +188,9 @@ export default function PaymentResultPage() {
         if (email) params.set("email", email);
         params.set("webinar", "paid");
         navigate(`/exam-info?${params.toString()}`, { replace: true });
-      } else if (pendingType === "ai_pack_customer") {
+      } else if (pendingType === "series_id" || pendingType === "ai_pack_customer") {
+        navigate("/channel-partner-ai-pack", { replace: true });
+      } else if (pendingType === "asa_pack_upgrade") {
         navigate("/channel-partner-ai-pack", { replace: true });
       } else if (pendingType === "exam") {
         const email = String(pending?.email || "").trim();

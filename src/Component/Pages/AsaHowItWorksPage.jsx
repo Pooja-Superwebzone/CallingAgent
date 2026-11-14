@@ -5,8 +5,8 @@ import { DEFAULT_PLIVO_FROM_NUMBER, startPlivoCallAndLog } from "../../api/plivo
 
 const RICHA_PACKS = [
   { title: "Prince Pack", minutes: "500 + 500 minutes", price: "₹6,999", original: "₹13,999", note: "Best seller" },
-  { title: "Queen Pack", minutes: "1000 + 1000 minutes", price: "₹13,499", original: "₹26,999", note: "Best deal" },
-  { title: "King Pack", minutes: "Extra minutes", price: "₹28,999", original: "", note: "Popular" },
+  { title: "Queen Pack", minutes: "1000 + 1000 minutes", price: "₹18,999 + GST", original: "", note: "Best deal" },
+  { title: "King Pack", minutes: "Extra minutes", price: "₹38,999 + GST", original: "", note: "Popular" },
 ];
 
 const TITHI_PACKS = [

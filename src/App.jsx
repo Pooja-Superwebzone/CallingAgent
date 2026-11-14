@@ -20,6 +20,8 @@ import ChannelPartnerConnect from "./Component/Pages/ChannelPartnerConnect";
 import ChannelPartnerProfile from "./Component/Pages/ChannelPartnerProfile";
 import ChannelPartnerAiPack from "./Component/Pages/ChannelPartnerAiPack";
 import AsaHowItWorksPage from "./Component/Pages/AsaHowItWorksPage";
+import RichaHowItWorksPage from "./Component/Pages/RichaHowItWorksPage";
+import TithiHowItWorksPage from "./Component/Pages/TithiHowItWorksPage";
 import AdminAiPacksPage from "./Component/Pages/AdminAiPacksPage";
 import AdminCustomerCareHeadUsers from "./Component/Pages/AdminCustomerCareHeadUsers";
 import AdminUsersDocuments from "./Component/Pages/AdminUsersDocuments";
@@ -39,6 +41,7 @@ import WhatsAppTemplatesPlivo from './Component/Pages/whatsapp/WhatsAppTemplates
 import WhatsAppSend from './Component/Pages/whatsapp/WhatsAppSend';
 import WhatsAppBulkSend from './Component/Pages/whatsapp/WhatsAppBulkSend';
 import Perplexity from './Component/Pages/Perplexity';
+import ProductOrdersPage from './Component/Pages/ProductOrdersPage';
 import LandingPage, { plans as landingPlans } from './Component/Pages/LandingPage';
 import ExamInfo from './Component/Pages/ExamInfo';
 import ExamMcq from './Component/Pages/ExamMcq';
@@ -48,6 +51,7 @@ import CertifiedAITrainingPage from './Component/Pages/CertifiedAITrainingPage';
 import RichaTrialPackPage from './Component/Pages/RichaTrialPackPage';
 import DemoCallPackPage from './Component/Pages/DemoCallPackPage';
 import TutorialPage from './Component/Pages/TutorialPage';
+import DownloadApkPage from './Component/Pages/DownloadApkPage';
 import PrivacyPolicy from './Component/Pages/PrivacyPolicy';
 import ContactUs from './Component/Pages/ContactUs';
 import EnquiryPage from './Component/Pages/EnquiryPage';
@@ -218,6 +222,8 @@ function App() {
         {/* Public: Tutorial Page */}
         <Route path="/tutorial" element={<TutorialPage />} />
         <Route path="/asa-how-it-works" element={<AsaHowItWorksPage />} />
+        <Route path="/richa-how-it-works" element={<RichaHowItWorksPage />} />
+        <Route path="/tithi-how-it-works" element={<TithiHowItWorksPage />} />
 
         {/* Public: Privacy Policy */}
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
@@ -260,6 +266,7 @@ function App() {
             <Route path="/plivo-whatsapp/send" element={<WhatsAppSend />} />
             <Route path="/plivo-whatsapp/bulk" element={<WhatsAppBulkSend />} />
             <Route path="/perplexity" element={<Perplexity />} />
+            <Route path="/product-orders" element={<ProductOrdersPage />} />
             <Route path="/minutes" element={<MinutesPage />} />
             <Route path="/upgrade-minutes" element={<UpgradeMinutesPage />} />
             <Route path="/tithi-ai" element={<TithiAiPage />} />
@@ -303,6 +310,16 @@ function App() {
                 )
               }
             />
+            <Route
+              path="/download-apk"
+              element={
+                Cookies.get("email") === "paragshah.devac@gmail.com" ? (
+                  <DownloadApkPage />
+                ) : (
+                  <Navigate to="/agents_page" replace />
+                )
+              }
+            />
             <Route path="/call-logs" element={<CallLogs />} />
             <Route path="/channel-partner" element={<ChannelPartner />} />
             <Route path="/channel-partner-users" element={<ChannelPartnerUsers />} />
@@ -310,6 +327,8 @@ function App() {
             <Route path="/channel-partner-profile" element={<ChannelPartnerProfile />} />
             <Route path="/channel-partner-ai-pack" element={<ChannelPartnerAiPack />} />
             <Route path="/asa-how-it-works" element={<AsaHowItWorksPage />} />
+            <Route path="/richa-how-it-works" element={<RichaHowItWorksPage />} />
+            <Route path="/tithi-how-it-works" element={<TithiHowItWorksPage />} />
             <Route path="/admin/ai-packs" element={<AdminAiPacksPage />} />
             <Route
               path="/admin/customer-care-head-users"

@@ -36,8 +36,8 @@ const DEFAULT_PLAN_TITLE = "Richa Trial Pack";
 
 const RICHA_SIGNUP_PLANS = [
   { id: "prince", title: "Richa Prince Pack", price: 6999, original: 13999, minutes: 1000 },
-  { id: "queen", title: "Richa Queen Pack", price: 13499, original: 26999, minutes: 2000 },
-  { id: "king", title: "Richa King Pack", price: 28999, original: null, minutes: 0 },
+  { id: "queen", title: "Richa Queen Pack", price: 18999, original: null, minutes: 2000 },
+  { id: "king", title: "Richa King Pack", price: 38999, original: null, minutes: 0 },
 ];
 
 const formatInr = (amount) =>
@@ -226,9 +226,11 @@ export default function LoginSignup() {
         const role = String(user?.role || "").trim().toLowerCase();
         const isAsa = role === "channelpartner" || role === "channel_partner";
 
-        const skipPlanCheck =
-          String(user?.email || loginData.email || "").trim().toLowerCase() ===
-          "mverma2992@gmail.com";
+        const loginEmail = String(user?.email || loginData.email || "").trim().toLowerCase();
+        const skipPlanCheck = [
+          "mverma2992@gmail.com",
+          "manish.soni@claritygrowthadvisory.in",
+        ].includes(loginEmail);
 
         if (isAsa && !skipPlanCheck) {
           const purchased = await hasPurchasedPlan();

@@ -19,6 +19,36 @@ function formatWhen(value) {
   }).format(date);
 }
 
+function formatDateTime(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
+function formatSalesDone(value) {
+  if (value === true || value === 1 || value === "1" || String(value).toLowerCase() === "yes" || String(value).toLowerCase() === "done") {
+    return "Done";
+  }
+  if (value === false || value === 0 || value === "0" || String(value).toLowerCase() === "no" || String(value).toLowerCase() === "not") {
+    return "Not done";
+  }
+  return value ? String(value) : "—";
+}
+
+function defaultDateTimeLocal() {
+  const now = new Date();
+  const offset = now.getTimezoneOffset();
+  const local = new Date(now.getTime() - offset * 60_000);
+  return local.toISOString().slice(0, 16);
+}
+
 function truncate(value, length = 80) {
   const text = String(value || "");
   if (!text) return "—";
@@ -125,12 +155,30 @@ function LinkedUsersTable({ users }) {
   );
 }
 
-const EMPTY_FORM = { name: "", contact: "", location: "", remarks: "", email: "" };
+const EMPTY_FORM = {
+  name: "",
+  contact: "",
+  location: "",
+  remarks: "",
+  email: "",
+  route_name: "",
+  current_location: "",
+  client_name: "",
+  sales_done: "",
+  date_time: "",
+};
 
 function AddRecordModal({ open, onClose, onSaved }) {
-  const [form, setForm] = useState(EMPTY_FORM);
+  const [form, setForm] = useState({ ...EMPTY_FORM, date_time: defaultDateTimeLocal() });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (open) {
+      setForm({ ...EMPTY_FORM, date_time: defaultDateTimeLocal() });
+      setError("");
+    }
+  }, [open]);
 
   if (!open) return null;
 
@@ -149,12 +197,26 @@ function AddRecordModal({ open, onClose, onSaved }) {
     try {
       const payload = { name: form.name.trim() };
       if (form.contact.trim()) payload.contact = form.contact.trim();
-      if (form.location.trim()) payload.location = form.location.trim();
+      const currentLocation = form.current_location.trim() || form.location.trim();
+      if (currentLocation) {
+        payload.location = currentLocation;
+        payload.current_location = currentLocation;
+      }
       if (form.remarks.trim()) payload.remarks = form.remarks.trim();
       if (form.email.trim()) payload.email = form.email.trim();
+      if (form.route_name.trim()) payload.route_name = form.route_name.trim();
+      if (form.client_name.trim()) payload.client_name = form.client_name.trim();
+      if (form.sales_done !== "") {
+        payload.sales_done = form.sales_done === "yes";
+        payload.sales_done_status = form.sales_done === "yes" ? "done" : "not";
+      }
+      if (form.date_time.trim()) {
+        payload.date_time = form.date_time.trim();
+        payload.visited_at = form.date_time.trim();
+      }
       await createP100Record(payload);
       toast.success("Record saved");
-      setForm(EMPTY_FORM);
+      setForm({ ...EMPTY_FORM, date_time: defaultDateTimeLocal() });
       onSaved();
       onClose();
     } catch (err) {
@@ -166,7 +228,10 @@ function AddRecordModal({ open, onClose, onSaved }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4">
-      <form onSubmit={submit} className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+      <form
+        onSubmit={submit}
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
+      >
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-lg font-bold text-slate-900">Add P100</h3>
           <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-700">
@@ -184,6 +249,14 @@ function AddRecordModal({ open, onClose, onSaved }) {
             />
           </label>
           <label className="block text-sm font-semibold text-slate-700">
+            Client name
+            <input
+              value={form.client_name}
+              onChange={setField("client_name")}
+              className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 font-normal"
+            />
+          </label>
+          <label className="block text-sm font-semibold text-slate-700">
             Contact
             <input
               value={form.contact}
@@ -192,11 +265,20 @@ function AddRecordModal({ open, onClose, onSaved }) {
             />
           </label>
           <label className="block text-sm font-semibold text-slate-700">
-            Location
+            Route name
             <input
-              value={form.location}
-              onChange={setField("location")}
+              value={form.route_name}
+              onChange={setField("route_name")}
               className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 font-normal"
+            />
+          </label>
+          <label className="block text-sm font-semibold text-slate-700">
+            Current location
+            <input
+              value={form.current_location}
+              onChange={setField("current_location")}
+              className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 font-normal"
+              placeholder="Enter current location"
             />
           </label>
           <label className="block text-sm font-semibold text-slate-700">
@@ -205,6 +287,27 @@ function AddRecordModal({ open, onClose, onSaved }) {
               type="email"
               value={form.email}
               onChange={setField("email")}
+              className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 font-normal"
+            />
+          </label>
+          <label className="block text-sm font-semibold text-slate-700">
+            Sales done/not
+            <select
+              value={form.sales_done}
+              onChange={setField("sales_done")}
+              className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 font-normal"
+            >
+              <option value="">Select</option>
+              <option value="yes">Sales done</option>
+              <option value="no">Sales not done</option>
+            </select>
+          </label>
+          <label className="block text-sm font-semibold text-slate-700">
+            Date and time
+            <input
+              type="datetime-local"
+              value={form.date_time}
+              onChange={setField("date_time")}
               className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 font-normal"
             />
           </label>
@@ -242,14 +345,18 @@ function RecordsTable({ rows, showPartner }) {
   }
   return (
     <div className="overflow-x-auto">
-      <table className="min-w-[860px] w-full text-sm">
+      <table className="min-w-[1180px] w-full text-sm">
         <thead className="text-left text-xs uppercase tracking-wide text-slate-500">
           <tr>
             <th className="px-3 py-2">ID</th>
             <th className="px-3 py-2">Name</th>
+            <th className="px-3 py-2">Client name</th>
             <th className="px-3 py-2">Contact</th>
-            <th className="px-3 py-2">Location</th>
+            <th className="px-3 py-2">Route name</th>
+            <th className="px-3 py-2">Current location</th>
             <th className="px-3 py-2">Email</th>
+            <th className="px-3 py-2">Sales</th>
+            <th className="px-3 py-2">Date & time</th>
             {showPartner ? <th className="px-3 py-2">Channel partner</th> : null}
             <th className="px-3 py-2">Remarks</th>
             <th className="px-3 py-2">Created</th>
@@ -258,13 +365,20 @@ function RecordsTable({ rows, showPartner }) {
         <tbody>
           {rows.map((row) => {
             const partner = row.user || {};
+            const currentLocation = row.current_location || row.location || "";
+            const dateTime = row.date_time || row.visited_at || "";
+            const salesValue = row.sales_done ?? row.sales_done_status;
             return (
               <tr key={row.id} className="border-t border-slate-100">
                 <td className="px-3 py-2">{row.id}</td>
                 <td className="px-3 py-2 font-medium">{row.name || "—"}</td>
+                <td className="px-3 py-2">{row.client_name || "—"}</td>
                 <td className="px-3 py-2">{row.contact || "—"}</td>
-                <td className="px-3 py-2">{row.location || "—"}</td>
+                <td className="px-3 py-2">{row.route_name || "—"}</td>
+                <td className="px-3 py-2">{currentLocation || "—"}</td>
                 <td className="px-3 py-2">{row.email || "—"}</td>
+                <td className="px-3 py-2">{formatSalesDone(salesValue)}</td>
+                <td className="px-3 py-2">{formatDateTime(dateTime)}</td>
                 {showPartner ? (
                   <td className="px-3 py-2">
                     <div className="font-medium">{partner.name || "—"}</div>

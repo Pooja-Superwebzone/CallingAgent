@@ -18,7 +18,7 @@ export const plans = [
   {
     id: "prince",
     title: "Richa Prince Pack",
-    subtitle: "500 + 500",
+    subtitle: "500 + 500 minutes",
     price: "₹ 6,999",
     original: "₹ 13,999",
     minutes: 1000,
@@ -27,19 +27,19 @@ export const plans = [
   {
     id: "queen",
     title: "Richa Queen Pack",
-    subtitle: "1000 + 1000",
-    price: "₹ 13,499",
-    original: "₹ 26,999",
-    minutes: 2000,
+    subtitle: "1,500 + 1,500 free minutes",
+    price: "₹ 18,999",
+    original: "",
+    minutes: 3000,
     link: "richa-queen-pack",
   },
   {
     id: "king",
     title: "Richa King Pack",
-    subtitle: "Extra minutes",
-    price: "₹ 28,999",
+    subtitle: "3,000 + 3,000 free minutes",
+    price: "₹ 38,999",
     original: "",
-    minutes: 0,
+    minutes: 6000,
     link: "richa-king-pack",
   },
   {
@@ -144,14 +144,26 @@ export const planFeatures = [
   {
     feature: "Life Time Validity (one time cost)",
     prince: { price: "₹ 6,999", original: "₹ 13,999" },
-    queen: { price: "₹ 13,499", original: "₹ 26,999" },
-    king: "28,999 + GST",
+    queen: "₹ 18,999 + GST",
+    king: "₹ 38,999 + GST",
   },
   {
     feature: "Included Minutes",
-    prince: "500 + 500",
-    queen: "1000 + 1000",
-    king: "Extra minutes",
+    prince: "500 + 500 minutes",
+    queen: "1,500 + 1,500 free minutes",
+    king: "3,000 + 3,000 free minutes",
+  },
+  {
+    feature: "Agent Creation",
+    prince: true,
+    queen: true,
+    king: true,
+  },
+  {
+    feature: "Order Booking",
+    prince: false,
+    queen: true,
+    king: true,
   },
   {
     feature: "AI Voice Call",
@@ -160,13 +172,13 @@ export const planFeatures = [
     king: true,
   },
   {
-    feature: "WhatsApp Messaging",
-    prince: true,
-    queen: true,
+    feature: "CRM Software (free of cost)",
+    prince: false,
+    queen: false,
     king: true,
   },
   {
-    feature: "CRM Software To Support Rich AI ",
+    feature: "Social media integration — leads get a direct call from Richa",
     prince: false,
     queen: false,
     king: true,
@@ -175,12 +187,6 @@ export const planFeatures = [
     feature: "Lead Auto Assign To Sales Executive",
     prince: false,
     queen: false,
-    king: true,
-  },
-  {
-    feature: "Agent Creation",
-    prince: true,
-    queen: true,
     king: true,
   },
 ];
@@ -211,10 +217,130 @@ const renderPackCell = (value, tone = "indigo") => {
     );
   }
 
+  const label = String(value);
+  if (label.toLowerCase() === "cancelled") {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-rose-700">
+        Cancelled
+      </span>
+    );
+  }
+
   return (
     <span className={`rounded-full px-3 py-1 text-xs font-bold ${tone === "fuchsia" ? "bg-fuchsia-50 text-fuchsia-700" : tone === "violet" ? "bg-violet-50 text-violet-700" : "bg-indigo-50 text-indigo-700"}`}>
       {value}
     </span>
+  );
+};
+
+const formatFranchiseFileSize = (bytes = 0) => {
+  if (!bytes) return "0 B";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};
+
+const FranchiseDocDropzone = ({ id, label, hint, file, onFileChange }) => {
+  const [isDragging, setIsDragging] = useState(false);
+
+  const pickFile = (nextFile) => {
+    if (!nextFile) return;
+    onFileChange(nextFile);
+  };
+
+  return (
+    <div className="text-left">
+      <label htmlFor={id} className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+        {label}
+      </label>
+      <div
+        onDragEnter={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setIsDragging(true);
+        }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setIsDragging(true);
+        }}
+        onDragLeave={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setIsDragging(false);
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setIsDragging(false);
+          pickFile(e.dataTransfer.files?.[0] || null);
+        }}
+        className={`mt-2 rounded-2xl border-2 border-dashed p-4 transition ${
+          isDragging
+            ? "border-indigo-400 bg-indigo-50 shadow-sm"
+            : file
+              ? "border-emerald-200 bg-emerald-50/60"
+              : "border-slate-200 bg-slate-50 hover:border-indigo-300 hover:bg-indigo-50/40"
+        }`}
+      >
+        <input
+          id={id}
+          type="file"
+          accept="image/*,.pdf"
+          className="sr-only"
+          onChange={(e) => {
+            pickFile(e.target.files?.[0] || null);
+            e.target.value = "";
+          }}
+        />
+
+        {file ? (
+          <div className="flex items-start gap-3">
+            <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+              <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-slate-900">{file.name}</p>
+              <p className="mt-0.5 text-xs text-slate-500">{formatFranchiseFileSize(file.size)}</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <label
+                  htmlFor={id}
+                  className="cursor-pointer rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50"
+                >
+                  Replace
+                </label>
+                <button
+                  type="button"
+                  onClick={() => onFileChange(null)}
+                  className="rounded-lg border border-rose-200 bg-white px-2.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <label htmlFor={id} className="flex cursor-pointer flex-col items-center text-center">
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600">
+              <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+            </span>
+            <span className="mt-3 text-sm font-semibold text-slate-800">
+              Drag & drop file here
+            </span>
+            <span className="mt-1 text-xs text-slate-500">
+              or <span className="font-semibold text-indigo-600">browse</span> to upload
+            </span>
+            <span className="mt-2 text-[11px] text-slate-400">
+              {hint || "Image or PDF"}
+            </span>
+          </label>
+        )}
+      </div>
+    </div>
   );
 };
 
@@ -305,8 +431,9 @@ const isFreePlan = (plan) =>
     .toLowerCase() === "free";
 
 const FRANCHISE_AGREEMENT_FILE = "Franchisee Agreement.docx";
-const FRANCHISE_FEE_WITHOUT_HEAD = 100000;
+const FRANCHISE_FEE_STANDARD = 100000;
 const FRANCHISE_FEE_WITH_HEAD = 50000;
+const FRANCHISE_FEE_CONCESSION = 10000;
 const CGST_RATE = 0.09;
 const SGST_RATE = 0.09;
 const FRANCHISE_DISCOUNT_HEAD_NUMBERS = new Set([
@@ -317,17 +444,22 @@ const FRANCHISE_DISCOUNT_HEAD_NUMBERS = new Set([
   "9104198942",
   "8690905141",
   "9394025758",
+  "7880039091"
 ]);
 
-const getFranchiseInvoice = (customerCareHeadNo = "") => {
+const getFranchiseInvoice = (customerCareHeadNo = "", concessionApplied = false) => {
   const digits = String(customerCareHeadNo).replace(/\D/g, "");
   const lastTen = digits.length > 10 ? digits.slice(-10) : digits;
   const hasHeadNo = FRANCHISE_DISCOUNT_HEAD_NUMBERS.has(lastTen);
-  const base = hasHeadNo ? FRANCHISE_FEE_WITH_HEAD : FRANCHISE_FEE_WITHOUT_HEAD;
+  const base = concessionApplied
+    ? FRANCHISE_FEE_CONCESSION
+    : hasHeadNo
+      ? FRANCHISE_FEE_WITH_HEAD
+      : FRANCHISE_FEE_STANDARD;
   const cgst = Number((base * CGST_RATE).toFixed(2));
   const sgst = Number((base * SGST_RATE).toFixed(2));
   const total = Number((base + cgst + sgst).toFixed(2));
-  return { base, cgst, sgst, total };
+  return { base, cgst, sgst, total, hasHeadNo, concessionApplied };
 };
 
 const formatInrAmount = (amount) =>
@@ -436,6 +568,11 @@ export default function LandingPage() {
   const [planLoginSubmitting, setPlanLoginSubmitting] = useState(false);
   const [channelPartnerFranchiseAccepted, setChannelPartnerFranchiseAccepted] =
     useState(false);
+  const [franchiseConcessionOptIn, setFranchiseConcessionOptIn] = useState(false);
+  const [franchiseStudent, setFranchiseStudent] = useState(false);
+  const [franchiseFemale, setFranchiseFemale] = useState(false);
+  const [franchiseAadhaarFile, setFranchiseAadhaarFile] = useState(null);
+  const [franchiseStudentIdFile, setFranchiseStudentIdFile] = useState(null);
   const [couponModalOpen, setCouponModalOpen] = useState(false);
   const [couponOriginalTotal, setCouponOriginalTotal] = useState(0);
   const pendingLandingCheckoutRef = useRef(null);
@@ -551,8 +688,23 @@ export default function LandingPage() {
     }
   }, [location.pathname, searchParams]);
 
+  const resetFranchiseConcession = () => {
+    setFranchiseConcessionOptIn(false);
+    setFranchiseStudent(false);
+    setFranchiseFemale(false);
+    setFranchiseAadhaarFile(null);
+    setFranchiseStudentIdFile(null);
+  };
+
+  const franchiseConcessionClaimed = franchiseStudent || franchiseFemale;
+  const franchiseConcessionApplied =
+    franchiseConcessionClaimed &&
+    Boolean(franchiseAadhaarFile) &&
+    (!franchiseStudent || Boolean(franchiseStudentIdFile));
+
   useEffect(() => {
     setChannelPartnerFranchiseAccepted(false);
+    resetFranchiseConcession();
   }, [selectedPlan?.id]);
 
   useEffect(() => {
@@ -610,6 +762,7 @@ export default function LandingPage() {
     setShowPlanLoginModal(false);
     resetPlanLoginForm();
     setChannelPartnerFranchiseAccepted(false);
+    resetFranchiseConcession();
   };
 
   const persistSelectedPlan = (plan, token = "") => {
@@ -650,6 +803,7 @@ export default function LandingPage() {
     emailVerifiedCookie,
     channelPartnerSuccessToast,
     customerCareHeadNo = "",
+    franchiseConcessionApplied = false,
   }) => {
     if (typeof window === "undefined" || !selectedPlan || !tokenToUse) return;
 
@@ -683,7 +837,7 @@ export default function LandingPage() {
 
     if (selectedPlan.id === "become_channel_partner") {
       try {
-        const invoice = getFranchiseInvoice(customerCareHeadNo);
+        const invoice = getFranchiseInvoice(customerCareHeadNo, franchiseConcessionApplied);
         const cashfree = await ensureCashfreeReady();
         const planId = resolvePlanIdForCheckout(selectedPlan, roleCookie);
 
@@ -1044,7 +1198,7 @@ export default function LandingPage() {
                     <span className="mt-0.5 block text-base font-bold text-slate-900">Tithi</span>
                   </span>
                   <span className="inline-flex shrink-0 items-center rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-3 py-2 text-xs font-semibold text-white shadow-sm">
-                    Purchase
+                    Get started
                   </span>
                 </button>
                 <button
@@ -1057,7 +1211,7 @@ export default function LandingPage() {
                     <span className="mt-0.5 block text-base font-bold text-slate-900">Richa</span>
                   </span>
                   <span className="inline-flex shrink-0 items-center rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-sm">
-                    Purchase
+                    Get started
                   </span>
                 </button>
               </div>
@@ -1259,7 +1413,7 @@ export default function LandingPage() {
                             className="inline-flex items-center justify-center gap-2 rounded-xl border border-violet-200 bg-violet-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-violet-700"
                           >
                             <span>♙</span>
-                            Purchase Prince
+                            Get started
                           </button>
                         </th>
                         <th className="px-4 pb-5 pt-2 text-center">
@@ -1269,7 +1423,7 @@ export default function LandingPage() {
                             className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700"
                           >
                             <span>♕</span>
-                            Purchase Queen
+                            Get started
                           </button>
                         </th>
                         <th className="px-4 pb-5 pt-2 text-center">
@@ -1279,7 +1433,7 @@ export default function LandingPage() {
                             className="inline-flex items-center justify-center gap-2 rounded-xl border border-fuchsia-200 bg-fuchsia-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-fuchsia-700"
                           >
                             <span>♔</span>
-                            Purchase King
+                            Get started
                           </button>
                         </th>
                       </tr>
@@ -1411,12 +1565,18 @@ export default function LandingPage() {
                       </div>
                     )}
 
-                    {plan.id === "become_channel_partner" ? (
+                    {plan.id === "become_channel_partner" || plan.id === "tithi_ai" || plan.id === "prince" || plan.id === "queen" || plan.id === "king" ? (
                       <button
                         type="button"
                         onClick={(event) => {
                           event.stopPropagation();
-                          navigate("/asa-how-it-works");
+                          const howTo =
+                            plan.id === "become_channel_partner"
+                              ? "/asa-how-it-works"
+                              : plan.id === "tithi_ai"
+                                ? "/tithi-how-it-works"
+                                : "/richa-how-it-works";
+                          navigate(howTo);
                         }}
                         className="mt-4 inline-flex w-full justify-center rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 hover:bg-indigo-100"
                       >
@@ -1430,7 +1590,7 @@ export default function LandingPage() {
                     )}
                     <div className="mt-auto pt-3">
                       <div className="inline-flex w-full justify-center rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow transition hover:bg-indigo-700">
-                        {plan.id === "become_channel_partner" ? "Purchase" : "Get started"}
+                        Get started
                       </div>
                     </div>
                   </div>
@@ -1502,7 +1662,7 @@ export default function LandingPage() {
                       <span className="mt-1 block text-sm font-bold text-indigo-700">{plan.price}</span>
                     </span>
                     <span className="inline-flex shrink-0 items-center rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white">
-                      Purchase
+                      Get started
                     </span>
                   </button>
                 ))}
@@ -1591,6 +1751,9 @@ export default function LandingPage() {
                           const value = e.target.value.replace(/\D/g, "");
                           if (value.length <= 10) {
                             setFormValues((v) => ({ ...v, customer_care_head_no: value }));
+                            if (!getFranchiseInvoice(value).hasHeadNo) {
+                              resetFranchiseConcession();
+                            }
                           }
                         }}
                         maxLength={10}
@@ -1621,7 +1784,10 @@ export default function LandingPage() {
 
                     {selectedPlan.id === "become_channel_partner" ? (
                       (() => {
-                        const invoice = getFranchiseInvoice(formValues.customer_care_head_no);
+                        const invoice = getFranchiseInvoice(
+                          formValues.customer_care_head_no,
+                          franchiseConcessionApplied
+                        );
                         return (
                           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
                             <p className="font-semibold text-slate-900">Invoice</p>
@@ -1629,6 +1795,11 @@ export default function LandingPage() {
                               <div className="flex justify-between gap-4">
                                 <span>Franchise fee</span>
                                 <span className="font-medium text-slate-900">
+                                  {invoice.base < FRANCHISE_FEE_STANDARD ? (
+                                    <span className="mr-2 text-slate-400 line-through">
+                                      {formatInrAmount(FRANCHISE_FEE_STANDARD)}
+                                    </span>
+                                  ) : null}
                                   {formatInrAmount(invoice.base)}
                                 </span>
                               </div>
@@ -1717,7 +1888,8 @@ export default function LandingPage() {
                           !formValues.password ||
                           formValues.password !== formValues.confirmPassword ||
                           (selectedPlan.id === "become_channel_partner" &&
-                            !channelPartnerFranchiseAccepted)
+                            (!channelPartnerFranchiseAccepted ||
+                              (franchiseConcessionClaimed && !franchiseConcessionApplied)))
                         }
                         onClick={async () => {
                           try {
@@ -1772,6 +1944,7 @@ export default function LandingPage() {
                               emailVerifiedCookie: resolvedEmailVerified,
                               channelPartnerSuccessToast: "Signup successful",
                               customerCareHeadNo: formValues.customer_care_head_no,
+                              franchiseConcessionApplied,
                             });
                           } catch (err) {
                             const message = err?.message || "Signup failed. Please try again.";
@@ -1802,6 +1975,100 @@ export default function LandingPage() {
                         Login
                       </button>
                     </div>
+
+                    {selectedPlan.id === "become_channel_partner" &&
+                    getFranchiseInvoice(formValues.customer_care_head_no).hasHeadNo ? (
+                      <div className="space-y-2">
+                        <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4">
+                          <div className="flex items-start gap-3">
+                            <input
+                              id="landing-franchise-concession-optin"
+                              type="checkbox"
+                              className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-0"
+                              checked={franchiseConcessionOptIn}
+                              onChange={(e) => {
+                                const checked = e.target.checked;
+                                setFranchiseConcessionOptIn(checked);
+                                if (!checked) {
+                                  setFranchiseStudent(false);
+                                  setFranchiseFemale(false);
+                                  setFranchiseAadhaarFile(null);
+                                  setFranchiseStudentIdFile(null);
+                                }
+                              }}
+                            />
+                            <label
+                              htmlFor="landing-franchise-concession-optin"
+                              className="cursor-pointer text-sm leading-relaxed text-slate-700"
+                            >
+                              I am a woman entrepreneur / student
+                            </label>
+                          </div>
+                        </div>
+
+                        {franchiseConcessionOptIn ? (
+                          <div className="space-y-2">
+                            <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4">
+                              <div className="flex items-start gap-3">
+                                <input
+                                  id="landing-franchise-student"
+                                  type="checkbox"
+                                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-0"
+                                  checked={franchiseStudent}
+                                  onChange={(e) => {
+                                    setFranchiseStudent(e.target.checked);
+                                    if (!e.target.checked) setFranchiseStudentIdFile(null);
+                                  }}
+                                />
+                                <label
+                                  htmlFor="landing-franchise-student"
+                                  className="cursor-pointer text-sm leading-relaxed text-slate-700"
+                                >
+                                  Student
+                                </label>
+                              </div>
+                            </div>
+                            <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4">
+                              <div className="flex items-start gap-3">
+                                <input
+                                  id="landing-franchise-woman"
+                                  type="checkbox"
+                                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-0"
+                                  checked={franchiseFemale}
+                                  onChange={(e) => setFranchiseFemale(e.target.checked)}
+                                />
+                                <label
+                                  htmlFor="landing-franchise-woman"
+                                  className="cursor-pointer text-sm leading-relaxed text-slate-700"
+                                >
+                                  Woman entrepreneur
+                                </label>
+                              </div>
+                            </div>
+                            {franchiseConcessionClaimed ? (
+                              <div className="space-y-3 text-left">
+                                <FranchiseDocDropzone
+                                  id="landing-franchise-aadhaar"
+                                  label="Aadhaar card"
+                                  hint="PNG, JPG, or PDF"
+                                  file={franchiseAadhaarFile}
+                                  onFileChange={setFranchiseAadhaarFile}
+                                />
+                                {franchiseStudent ? (
+                                  <FranchiseDocDropzone
+                                    id="landing-franchise-student-id"
+                                    label="Student ID"
+                                    hint="PNG, JPG, or PDF"
+                                    file={franchiseStudentIdFile}
+                                    onFileChange={setFranchiseStudentIdFile}
+                                  />
+                                ) : null}
+                              </div>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </div>
               </>
             </div>

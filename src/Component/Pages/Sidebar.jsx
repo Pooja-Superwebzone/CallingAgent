@@ -11,6 +11,7 @@ import {
   BookOpen,
   LayoutDashboard,
   Bot,
+  ShoppingBag,
 } from "lucide-react";
 import Cookies from "js-cookie";
 import { useNavigate, useLocation, Outlet } from "react-router-dom";
@@ -708,6 +709,23 @@ const Sidebar = () => {
                   </button>
                 </li>
               )}
+
+              <li>
+                <button
+                  onClick={() => {
+                    navigate("/product-orders");
+                    setMobileOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                    location.pathname === "/product-orders"
+                      ? "bg-gray-700 text-gray-300"
+                      : "hover:bg-gray-700 text-gray-300"
+                  }`}
+                >
+                  <ShoppingBag size={18} className="flex-shrink-0" />
+                  <span className="whitespace-nowrap">Product orders</span>
+                </button>
+              </li>
             </>
           ) : (
             <>
@@ -1325,6 +1343,25 @@ const Sidebar = () => {
             </li>
           )}
 
+          {Cookies.get("email") == "paragshah.devac@gmail.com" && (
+            <li>
+              <button
+                onClick={() => {
+                  navigate("/download-apk");
+                  setMobileOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                  location.pathname === "/download-apk"
+                    ? "bg-gray-700 text-gray-300"
+                    : "hover:bg-gray-700 text-gray-300"
+                }`}
+              >
+                <Smartphone size={18} className="flex-shrink-0" />
+                <span className="whitespace-nowrap">Download APK</span>
+              </button>
+            </li>
+          )}
+
           {twilioUser === 1 && (role === "admin" || role === "channelpartner") && (
             <>
              
@@ -1836,8 +1873,23 @@ const Sidebar = () => {
             </>
           )}
 
-          
-          
+          <li>
+            <button
+              onClick={() => {
+                navigate("/product-orders");
+                setMobileOpen(false);
+              }}
+              className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                location.pathname === "/product-orders"
+                  ? "bg-gray-700 text-gray-300"
+                  : "hover:bg-gray-700 text-gray-300"
+              }`}
+            >
+              <ShoppingBag size={18} className="flex-shrink-0" />
+              <span className="whitespace-nowrap">Product orders</span>
+            </button>
+          </li>
+
             </>
           )}
         </ul>
