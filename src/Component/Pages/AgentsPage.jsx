@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
 import DOMPurify from "dompurify";
 import { useNavigate } from "react-router-dom";
+import Cookies from "js-cookie";
 import { FiEdit, FiPlusCircle } from "react-icons/fi";
 import service from "../../api/axios";
 import {
@@ -53,6 +54,10 @@ async function resolveProfileId() {
   }
 }
 
+function isSingleAgentAccount() {
+  return String(Cookies.get("email") || "").trim().toLowerCase() === "jaiswalstores001@gmail.com";
+}
+
 export default function AgentsPage() {
   const isTeamManager = useMemo(() => isChannelPartnerRole(), []);
   const [rows, setRows] = useState([]);
@@ -65,6 +70,8 @@ export default function AgentsPage() {
   const colSpan = isTeamManager ? 6 : 5;
 
   const navigate = useNavigate();
+  const singleAgentAccount = isSingleAgentAccount();
+  const canCreateAgent = !singleAgentAccount || (!loading && rows.length < 1);
 
   const loadRows = useCallback(async () => {
     setLoading(true);
@@ -123,15 +130,19 @@ export default function AgentsPage() {
     <div className="p-4 sm:p-6">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-2xl font-bold text-gray-700">Agents</h2>
-        <button
-          onClick={() => navigate("/agents/new")}
-          className="relative px-4 py-2 bg-gray-600 text-white cursor-pointer animate-bounce rounded-md hover:bg-gray-700 overflow-hidden"
-        >
-          <span className="relative z-10 flex items-center gap-2">
-            <FiPlusCircle size={16} />
-            Create Agent
-          </span>
-        </button>
+        {canCreateAgent ? (
+          <button
+            onClick={() => navigate("/agents/new")}
+            className="relative px-4 py-2 bg-gray-600 text-white cursor-pointer animate-bounce rounded-md hover:bg-gray-700 overflow-hidden"
+          >
+            <span className="relative z-10 flex items-center gap-2">
+              <FiPlusCircle size={16} />
+              Create Agent
+            </span>
+          </button>
+        ) : singleAgentAccount && !loading ? (
+          <p className="text-sm text-gray-500">This account can create only one agent.</p>
+        ) : null}
       </div>
 
       <div className="overflow-x-auto rounded-xl shadow">

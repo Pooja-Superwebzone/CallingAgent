@@ -23,10 +23,13 @@ import {
   Percent,
   Calendar,
   ChevronDown,
+  Mic,
 } from "lucide-react";
 import { BsChatTextFill } from "react-icons/bs";
 import { FiClock, FiCreditCard } from "react-icons/fi";
 import { MdCallReceived } from "react-icons/md";
+import useRichaVoiceAgent, { speakText, unlockRichaSpeech } from "../../hooks/useRichaVoiceAgent";
+import RichaVoiceAgentModal from "../richa-sales/RichaVoiceAgentModal";
 
 const COLORS = {
   blue: "#3b82f6",
@@ -520,55 +523,126 @@ const STEPS = [
   },
 ];
 
+function isValidIndianMobile(value) {
+  return /^[6-9]\d{9}$/.test(String(value || "").replace(/\D/g, "").slice(-10));
+}
+
 function InlineTwoWayCall() {
   const [mobile, setMobile] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [mobileError, setMobileError] = useState("");
+  const [phoneCalling, setPhoneCalling] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const voice = useRichaVoiceAgent();
 
-  const handleCall = async () => {
-    const phone = toE164(mobile);
-    if (!phone) {
-      toast.error("Enter a valid 10-digit mobile number");
-      return;
+  const getValidMobileDigits = () => {
+    const digits = String(mobile || "").replace(/\D/g, "").slice(-10);
+    if (!isValidIndianMobile(digits)) {
+      setMobileError("Enter a valid 10-digit mobile number");
+      return "";
     }
-    setSubmitting(true);
+    setMobileError("");
+    return digits;
+  };
+
+  const handlePhoneCall = async () => {
+    const digits = getValidMobileDigits();
+    if (!digits) return;
+    const phone = toE164(digits);
+    setPhoneCalling(true);
     try {
       await placeDemoCall("richa", phone);
       toast.success(`Call started to ${phone}`);
-      setMobile("");
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || "Failed to start the call");
     } finally {
-      setSubmitting(false);
+      setPhoneCalling(false);
     }
   };
 
+  const handleStartVoiceAgent = async () => {
+    setMobileError("");
+    // iOS: unlock speech in the same tap (before await). Welcome is spoken again
+    // when the user taps "Speak to Richa" inside the modal.
+    unlockRichaSpeech();
+    speakText("Hi");
+    try {
+      await voice.start();
+      setModalOpen(true);
+    } catch (err) {
+      toast.error(err?.message || "Failed to start voice agent");
+    }
+  };
+
+  const handleEndCall = async () => {
+    setModalOpen(false);
+    await voice.end();
+  };
+
+  const connecting = voice.status === "bootstrapping";
+  const busy = phoneCalling || connecting;
+
   return (
-    <form
-      className="mt-4 flex flex-col gap-3 rounded-2xl border border-indigo-200 bg-white px-4 py-3 shadow-sm sm:flex-row sm:items-center"
-      onSubmit={(e) => {
-        e.preventDefault();
-        handleCall();
-      }}
-    >
-      <p className="shrink-0 text-sm font-semibold text-slate-900">Demo RichaAI Call</p>
-      <input
-        className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm sm:flex-1"
-        placeholder="10-digit mobile number"
-        value={mobile}
-        inputMode="numeric"
-        onChange={(e) => setMobile(e.target.value)}
-        disabled={submitting}
-        aria-label="Please Enter Your Mobile Number"
+    <>
+      <div className="mt-4 rounded-2xl border border-indigo-200 bg-white px-4 py-3 shadow-sm">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <p className="shrink-0 text-sm font-semibold text-slate-900">Demo RichaAI Call</p>
+          <input
+            className={`w-full rounded-xl border px-3 py-2.5 text-sm sm:flex-1 ${
+              mobileError ? "border-rose-300" : "border-slate-200"
+            }`}
+            placeholder="10-digit mobile number"
+            value={mobile}
+            inputMode="numeric"
+            maxLength={10}
+            onChange={(e) => {
+              const next = e.target.value.replace(/\D/g, "").slice(0, 10);
+              setMobile(next);
+              if (mobileError) setMobileError("");
+            }}
+            disabled={busy}
+            aria-label="Please Enter Your Mobile Number"
+          />
+          <div className="flex flex-col gap-2 sm:flex-row sm:shrink-0">
+            <button
+              type="button"
+              onClick={handlePhoneCall}
+              disabled={busy}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+            >
+              <BsChatTextFill size={16} />
+              {phoneCalling ? "Calling..." : "Call with Richa"}
+            </button>
+            <button
+              type="button"
+              onClick={handleStartVoiceAgent}
+              disabled={busy}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-60"
+            >
+              <Mic size={16} />
+              {connecting ? "Connecting…" : "Speak to Richa (Demo)"}
+            </button>
+          </div>
+        </div>
+        {mobileError ? <p className="mt-2 text-xs font-medium text-rose-600">{mobileError}</p> : null}
+        <p className="mt-2 text-xs text-slate-500">
+          Call with Richa needs a mobile number. Start voice agent talks in your browser with no number required.
+        </p>
+      </div>
+
+      <RichaVoiceAgentModal
+        open={modalOpen}
+        mobile={mobile}
+        agentName={voice.agentName}
+        messages={voice.messages}
+        status={voice.status}
+        error={voice.error}
+        pendingHearText={voice.pendingHearText}
+        onHearPending={voice.hearPending}
+        onClose={handleEndCall}
+        onSendText={voice.sendText}
+        onSendAudio={voice.sendAudio}
       />
-      <button
-        type="submit"
-        disabled={submitting}
-        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-      >
-        <BsChatTextFill size={16} />
-        {submitting ? "Calling..." : "Call with Richa"}
-      </button>
-    </form>
+    </>
   );
 }
 

@@ -861,15 +861,32 @@ export function updateAgentLanguages(agentId, languages) {
 }
 
 export function createAgent(payload) {
-  return service
-    .post("agents", payload)
-    .then((res) => res.data)
-    .catch((error) => {
-      console.error("❌ createAgent failed:", error);
-      let msg = "Failed to create agent.";
-      if (error.response?.data?.message) msg = error.response.data.message;
-      throw new Error(msg);
-    });
+  const email = String(Cookies.get("email") || "").trim().toLowerCase();
+  const limitCheck =
+    email === "jaiswalstores001@gmail.com"
+      ? service
+          .get("voice-perplexity-agents", { headers: { Accept: "application/json" } })
+          .then((res) => {
+            const body = res?.data ?? {};
+            const list = Array.isArray(body.data) ? body.data : Array.isArray(body) ? body : [];
+            if (list.length >= 1) {
+              throw new Error("This account can create only one agent.");
+            }
+          })
+      : Promise.resolve();
+
+  return limitCheck.then(() =>
+    service
+      .post("agents", payload)
+      .then((res) => res.data)
+      .catch((error) => {
+        console.error("❌ createAgent failed:", error);
+        let msg = "Failed to create agent.";
+        if (error.response?.data?.message) msg = error.response.data.message;
+        if (error?.message === "This account can create only one agent.") msg = error.message;
+        throw new Error(msg);
+      })
+  );
 }
 
 export function updateAgent(agentId, payload) {

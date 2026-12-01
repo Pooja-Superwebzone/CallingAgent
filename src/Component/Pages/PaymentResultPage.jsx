@@ -176,6 +176,11 @@ export default function PaymentResultPage() {
               ? "webinar"
               : "plan");
 
+      if (pending?.planTitle === "Redjinni" || pending?.planTitle === "Redjinni AI") {
+        window.location.replace("https://ibcrm.in/assets/assetss/files/redjinni.apk");
+        return;
+      }
+
       if (pendingType === "minutes") {
         navigate("/minutes", { replace: true });
       } else if (pendingType === "buy_number") {

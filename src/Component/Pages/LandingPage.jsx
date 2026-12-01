@@ -43,6 +43,15 @@ export const plans = [
     link: "richa-king-pack",
   },
   {
+    id: "redjinni",
+    title: "Redjinni AI",
+    subtitle: "500 minutes free",
+    price: "₹ 9,999",
+    original: "₹ 20,000",
+    minutes: 500,
+    link: "redjinni",
+  },
+  {
     id: "certified_ai_training",
     title: "Certified AI Training",
     subtitle: "",
@@ -1458,6 +1467,10 @@ export default function LandingPage() {
               <div className="mt-8 grid gap-6 animate-fade-up anim-delay-150 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
                 {plans.map((plan) => {
                   const openPlan = () => {
+                    if (plan.id === "redjinni") {
+                      window.location.href = "/redjinni.html#enquire";
+                      return;
+                    }
                     setSelectedPlan(plan);
                     setStoredToken(getStoredToken(plan.id));
                     setShowPlanLoginModal(false);
@@ -1589,9 +1602,19 @@ export default function LandingPage() {
                       </div>
                     )}
                     <div className="mt-auto pt-3">
-                      <div className="inline-flex w-full justify-center rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow transition hover:bg-indigo-700">
-                        Get started
-                      </div>
+                      {plan.id === "redjinni" ? (
+                        <a
+                          href="/redjinni.html#enquire"
+                          onClick={(event) => event.stopPropagation()}
+                          className="inline-flex w-full justify-center rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow transition hover:bg-indigo-700"
+                        >
+                          Get started
+                        </a>
+                      ) : (
+                        <div className="inline-flex w-full justify-center rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow transition hover:bg-indigo-700">
+                          Get started
+                        </div>
+                      )}
                     </div>
                   </div>
                   );

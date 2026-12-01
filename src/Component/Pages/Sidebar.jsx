@@ -11,6 +11,7 @@ import {
   BookOpen,
   LayoutDashboard,
   Bot,
+  QrCode,
   ShoppingBag,
 } from "lucide-react";
 import Cookies from "js-cookie";
@@ -38,7 +39,7 @@ import {
   FiCalendar,
 } from "react-icons/fi";
 import ContactFormModal from "./ContactFormModal";
-import { isSalesPersonLike, isSalesPersonRole } from "../../utils/authRoles";
+import { canAccessRedjinniQr, isSalesPersonLike, isSalesPersonRole } from "../../utils/authRoles";
 import { BiLogoWhatsapp } from "react-icons/bi";
 import { IoCallOutline } from "react-icons/io5";
 import { BiPhoneCall } from "react-icons/bi";
@@ -726,6 +727,25 @@ const Sidebar = () => {
                   <span className="whitespace-nowrap">Product orders</span>
                 </button>
               </li>
+
+              {canAccessRedjinniQr(normalizedEmail) && (
+              <li>
+                <button
+                  onClick={() => {
+                    navigate("/admin/redjinni-qr");
+                    setMobileOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                    location.pathname === "/admin/redjinni-qr"
+                      ? "bg-gray-700 text-gray-300"
+                      : "hover:bg-gray-700 text-gray-300"
+                  }`}
+                >
+                  <QrCode size={18} className="flex-shrink-0" />
+                  <span className="whitespace-nowrap">Redjinni QR</span>
+                </button>
+              </li>
+              )}
             </>
           ) : (
             <>
@@ -1181,6 +1201,25 @@ const Sidebar = () => {
               >
                 <Bot size={18} />
                 AI Packs
+              </button>
+            </li>
+          )}
+
+          {canAccessRedjinniQr(normalizedEmail) && (
+            <li>
+              <button
+                onClick={() => {
+                  navigate("/admin/redjinni-qr");
+                  setMobileOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-2 rounded-md text-md transition ${
+                  location.pathname === "/admin/redjinni-qr"
+                    ? "bg-gray-700 text-gray-300"
+                    : "hover:bg-gray-700 text-gray-300"
+                }`}
+              >
+                <QrCode size={18} />
+                Redjinni QR
               </button>
             </li>
           )}

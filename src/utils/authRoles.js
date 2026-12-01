@@ -81,3 +81,15 @@ export function canAccessAdminP100(role = getCookieRole()) {
 export function canAccessCsiP100(role = getCookieRole()) {
   return normalizeRole(role) === "csi";
 }
+
+const REDJINNI_QR_EMAILS = new Set([
+  "jaiswalstores001@gmail.com",
+  "mishravimlendu99@gmail.com",
+]);
+
+export function canAccessRedjinniQr(email) {
+  const value = String(email ?? Cookies.get("email") ?? "")
+    .trim()
+    .toLowerCase();
+  return REDJINNI_QR_EMAILS.has(value);
+}

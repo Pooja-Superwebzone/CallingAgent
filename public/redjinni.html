@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redjinni — AI order agent for a Croma electronics store | ₹9,999 + GST</title>
+  <meta name="description" content="Redjinni AI takes spoken orders for a Croma electronics store. A customer says 55 inch smart TV, 1.5 ton 5 star AC — Redjinni confirms the models and writes the order. ₹9,999 + GST, was ₹19,999, 50% off, with 500 minutes." />
+  <meta property="og:title" content="Redjinni — the Croma electronics store order agent" />
+  <meta property="og:description" content="Talk the order the way a Croma floor already talks. ₹9,999 + GST. 500 minutes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,520;9..144,650;9..144,720&family=Outfit:wght@380;480;560;680&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: "#f3eee6",
+            card: "#fffdf8",
+            ink: "#2a1814",
+            muted: "#6d584e",
+            line: "#e4d5c6",
+            maroon: "#8d1d2c",
+            deep: "#3c1018",
+            gold: "#c6a15a",
+            leaf: "#2f6a45"
+          },
+          fontFamily: {
+            display: ["Fraunces", "Georgia", "serif"],
+            sans: ["Outfit", "Segoe UI", "sans-serif"]
+          },
+          boxShadow: {
+            slip: "0 24px 60px -28px rgba(60, 16, 24, 0.45)"
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+  <style>
+    /* Color utilities written in CSS so they do not depend on the Tailwind config. */
+    .bg-paper { background-color: #f3eee6; }
+    .bg-paper\/90 { background-color: rgb(243 238 230 / 0.9); }
+    .bg-card { background-color: #fffdf8; }
+    .bg-deep { background-color: #3c1018; }
+    .bg-maroon { background-color: #8d1d2c; }
+    .bg-gold { background-color: #c6a15a; }
+    .text-ink { color: #2a1814; }
+    .text-muted { color: #6d584e; }
+    .text-deep { color: #3c1018; }
+    .text-maroon { color: #8d1d2c; }
+    .text-gold { color: #c6a15a; }
+    .text-leaf { color: #2f6a45; }
+    .border-line { border-color: #e4d5c6; }
+    .border-line\/80 { border-color: rgb(228 213 198 / 0.8); }
+    .divide-line > :not([hidden]) ~ :not([hidden]) { border-color: #e4d5c6; }
+    .hover\:text-ink:hover { color: #2a1814; }
+    .hover\:bg-deep:hover { background-color: #2a0b10; }
+    .hover\:bg-gold:hover { background-color: #d4b56e; }
+    .shadow-slip { box-shadow: 0 24px 60px -28px rgba(60, 16, 24, 0.45); }
+    html { scroll-behavior: smooth; }
+    body { font-family: Outfit, "Segoe UI", sans-serif; }
+    .display { font-family: Fraunces, Georgia, serif; font-optical-sizing: auto; }
+    .grain {
+      background-image:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(198, 161, 90, 0.28), transparent 55%),
+        radial-gradient(ellipse 50% 40% at 100% 0%, rgba(255, 244, 230, 0.12), transparent 50%);
+    }
+    .rule {
+      background-image: repeating-linear-gradient(90deg, #e4d5c6 0 8px, transparent 8px 14px);
+    }
+  </style>
+</head>
+<body class="bg-paper text-ink antialiased">
+  <header class="sticky top-0 z-40 border-b border-line/80 bg-paper/90 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5">
+      <a href="#top" class="flex items-center gap-2.5">
+        <span class="grid h-9 w-9 place-items-center rounded-full bg-deep text-gold">
+          <svg viewBox="0 0 32 32" class="h-5 w-5" fill="none" aria-hidden="true">
+            <path d="M8 20c0-6 3.2-9 8-9s8 3 8 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M10.5 20.5h11l-1.2 3.2a3 3 0 0 1-2.8 2H14.5a3 3 0 0 1-2.8-2l-1.2-3.2Z" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M16 11V7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="16" cy="6" r="1.3" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="display text-xl tracking-tight">Redjinni</span>
+      </a>
+      <nav class="hidden items-center gap-7 text-sm font-medium text-muted md:flex">
+        <a href="#how" class="hover:text-ink">How an order is made</a>
+        <a href="#talk" class="hover:text-ink">Store talk</a>
+        <a href="#inside" class="hover:text-ink">What you get</a>
+        <a href="#pricing" class="hover:text-ink">Pricing</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <a href="#pricing" class="hidden rounded-full border border-line bg-card px-4 py-2 text-sm font-semibold text-ink sm:inline-flex">₹9,999 + GST</a>
+        <a href="#enquire" class="rounded-full bg-maroon px-4 py-2 text-sm font-semibold text-white hover:bg-deep">Get the pack</a>
+        <button id="menu-btn" type="button" class="grid h-10 w-10 place-items-center rounded-full border border-line md:hidden" aria-label="Open menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="menu" class="hidden border-t border-line bg-card px-5 py-3 md:hidden">
+      <div class="flex flex-col gap-2 text-sm font-medium">
+        <a href="#how" class="py-1">How an order is made</a>
+        <a href="#talk" class="py-1">Store talk</a>
+        <a href="#inside" class="py-1">What you get</a>
+        <a href="#pricing" class="py-1">Pricing</a>
+        <a href="#enquire" class="py-1 text-maroon">Enquire</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="grain relative overflow-hidden bg-deep text-[#fff8ef]">
+      <div class="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 md:grid-cols-[1.1fr_0.9fr] md:py-20">
+        <div>
+          <p class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-gold">
+            <span class="h-1.5 w-1.5 rounded-full bg-gold"></span>
+            Order agent for a Croma electronics store
+          </p>
+          <h1 class="display mt-5 text-4xl leading-[1.05] sm:text-5xl md:text-[3.4rem]">
+            The customer names the product. Redjinni writes the order.
+          </h1>
+          <p class="mt-5 max-w-xl text-lg leading-relaxed text-[#f3e6d4]/90">
+            A Croma electronics store is a full floor: televisions, air conditioners, refrigerators, mobiles, laptops, and the small things on the counter. People do not fill a form. They say
+            <span class="text-white">“55 inch smart TV, 1.5 ton 5 star AC”</span>
+            while a floor executive is already in a demo. Redjinni stays on that conversation, hears the model and the size, reads the basket back, and saves an order the store can bill.
+          </p>
+          <div class="mt-7 flex flex-wrap items-end gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="rounded-full bg-gold px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-deep">50% off</span>
+                <span class="text-sm text-[#f3e6d4]/70 line-through">₹19,999</span>
+              </div>
+              <p class="display mt-1 text-4xl">₹9,999 <span class="text-xl font-sans font-medium text-gold">+ GST</span></p>
+              <p class="mt-1 text-sm text-[#f3e6d4]/80">500 minutes</p>
+            </div>
+            <a href="#enquire" class="rounded-full bg-[#fff8ef] px-5 py-3 text-sm font-semibold text-deep hover:bg-gold">Start with this pack</a>
+            <a href="#talk" class="rounded-full border border-white/25 px-5 py-3 text-sm font-semibold text-[#fff8ef] hover:bg-white/10">Hear a sample order</a>
+          </div>
+        </div>
+
+        <div class="relative">
+          <div class="rounded-[28px] border border-white/10 bg-[#4a1822] p-4 shadow-slip sm:p-5">
+            <div class="mb-4 flex items-center justify-between text-xs uppercase tracking-[0.14em] text-gold">
+              <span>Live store talk</span>
+              <span>Order agent</span>
+            </div>
+            <div class="space-y-3 text-sm leading-relaxed">
+              <div class="max-w-[92%] rounded-2xl rounded-tl-md bg-white/10 px-4 py-3">
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-gold">Customer</p>
+                <p class="mt-1">Bhaiya, 55 inch 4K smart TV chahiye, aur 1.5 ton 5 star split AC. Ghar pe installation ke saath bhej dena.</p>
+              </div>
+              <div class="ml-auto max-w-[92%] rounded-2xl rounded-tr-md bg-[#fff8ef] px-4 py-3 text-ink">
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-maroon">Redjinni</p>
+                <p class="mt-1">Ji. 55 inch 4K smart TV, 1 piece. 1.5 ton 5 star split AC, 1 piece, installation ke saath. Naam, phone, aur address bata dijiye.</p>
+              </div>
+              <div class="max-w-[92%] rounded-2xl rounded-tl-md bg-white/10 px-4 py-3">
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-gold">Customer</p>
+                <p class="mt-1">Amit Shah. Andheri West. AC 1.5 ton nahi — 1 ton kar do. Aur ek soundbar bhi add karo.</p>
+              </div>
+              <div class="ml-auto max-w-[92%] rounded-2xl rounded-tr-md bg-[#fff8ef] px-4 py-3 text-ink">
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-maroon">Redjinni</p>
+                <p class="mt-1">Update ho gaya. 55 inch 4K smart TV, 1 ton 5 star split AC, soundbar. Amit Shah, Andheri West. Delivery and installation. Order confirm?</p>
+              </div>
+            </div>
+            <div class="mt-4 rounded-2xl bg-[#fff8ef] p-4 text-ink">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-semibold uppercase tracking-[0.14em] text-maroon">Order saved</p>
+                <p class="text-xs text-muted">Ready to bill</p>
+              </div>
+              <div class="rule my-3 h-px"></div>
+              <ul class="space-y-2 text-sm">
+                <li class="flex justify-between gap-3"><span>55 inch 4K smart TV</span><span class="font-semibold">1</span></li>
+                <li class="flex justify-between gap-3"><span>1 ton 5 star split AC</span><span class="font-semibold">1</span></li>
+                <li class="flex justify-between gap-3"><span>Soundbar</span><span class="font-semibold">1</span></li>
+              </ul>
+              <p class="mt-3 text-xs text-muted">Amit Shah · Andheri West · Delivery and installation</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="border-b border-line bg-card">
+      <div class="mx-auto grid max-w-6xl gap-6 px-5 py-6 sm:grid-cols-3">
+        <div>
+          <p class="display text-2xl">₹9,999</p>
+          <p class="text-sm text-muted">One-time pack price, plus GST. Listed at ₹19,999 — 50% off.</p>
+        </div>
+        <div>
+          <p class="display text-2xl">500 min</p>
+          <p class="text-sm text-muted">500 minutes on this pack for order conversations.</p>
+        </div>
+        <div>
+          <p class="display text-2xl">Spoken orders</p>
+          <p class="text-sm text-muted">Model, size, brand, and delivery — captured from the talk.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="mx-auto max-w-6xl px-5 py-16 md:py-20">
+      <p class="text-xs font-semibold uppercase tracking-[0.18em] text-maroon">Why the store misses orders</p>
+      <h2 class="display mt-3 max-w-3xl text-3xl leading-tight sm:text-4xl">The floor is already in a demo when the order arrives.</h2>
+      <p class="mt-4 max-w-3xl text-lg leading-relaxed text-muted">
+        A Croma electronics store does not lose orders because the products are hard to find. It loses them because the order arrives as speech, in the middle of a demonstration. One executive is on the TV wall, one is opening a refrigerator door, and the list is “55 inch, 1.5 ton, front load, wireless earphone” — said once, fast, with a size and a brand the customer half remembers.
+      </p>
+      <div class="mt-10 grid gap-4 md:grid-cols-3">
+        <article class="rounded-3xl border border-line bg-card p-6">
+          <p class="display text-xl">The call waits</p>
+          <p class="mt-2 leading-relaxed text-muted">If nobody can leave the demo, the customer calls the next store. The model was chosen. The sale was not written.</p>
+        </article>
+        <article class="rounded-3xl border border-line bg-card p-6">
+          <p class="display text-xl">The note is wrong</p>
+          <p class="mt-2 leading-relaxed text-muted">55 inch becomes 43, 5 star becomes 3 star, and a 1.5 ton AC goes out as 1 ton. The customer argues at delivery.</p>
+        </article>
+        <article class="rounded-3xl border border-line bg-card p-6">
+          <p class="display text-xl">The name is casual</p>
+          <p class="mt-2 leading-relaxed text-muted">Customers do not read the SKU. They say smart TV, inverter AC, double door, front load, iPhone jaisa, boAt wala — the words the floor already hears.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="how" class="bg-card py-16 md:py-20">
+      <div class="mx-auto grid max-w-6xl gap-12 px-5 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-maroon">What Redjinni is</p>
+          <h2 class="display mt-3 text-3xl leading-tight sm:text-4xl">An order agent for the Croma floor, not a menu the customer has to learn.</h2>
+          <p class="mt-4 leading-relaxed text-muted">
+            Redjinni is the order side of a Croma electronics store. You teach it the catalogue the floor actually sells — brand, model, size, capacity, and price. After that, a customer can talk the way they already talk between the TV wall and the appliance aisle. The agent’s job is to turn that talk into one clear order: the right product, the right size, the right person, and a confirmation before anything is billed.
+          </p>
+          <p class="mt-4 leading-relaxed text-muted">
+            It is built for the sentence a store hears all day. Not “please select SKU 104”. The sentence is closer to “55 inch smart TV, 1.5 ton 5 star AC, ghar pe install karke bhej dena”. Redjinni holds that sentence, asks what is missing, accepts a change (“1 ton kar do”), and only then marks the order ready.
+          </p>
+        </div>
+        <ol class="space-y-3">
+          <li class="flex gap-4 rounded-3xl border border-line bg-paper p-5">
+            <span class="display text-2xl text-maroon">1</span>
+            <div>
+              <p class="font-semibold">You put the store catalogue in once</p>
+              <p class="mt-1 text-sm leading-relaxed text-muted">Televisions by inch, air conditioners by ton and star rating, refrigerators by litre, washing machines by load, mobiles, laptops, audio, kitchen appliances, and accessories — with the unit the floor uses: piece, set, or pack.</p>
+            </div>
+          </li>
+          <li class="flex gap-4 rounded-3xl border border-line bg-paper p-5">
+            <span class="display text-2xl text-maroon">2</span>
+            <div>
+              <p class="font-semibold">The customer talks the order</p>
+              <p class="mt-1 text-sm leading-relaxed text-muted">They can name several products in one breath, mix Hindi and English, and use the floor’s name for a product. The agent listens for the item, the size, and the brand together.</p>
+            </div>
+          </li>
+          <li class="flex gap-4 rounded-3xl border border-line bg-paper p-5">
+            <span class="display text-2xl text-maroon">3</span>
+            <div>
+              <p class="font-semibold">Redjinni reads the basket back</p>
+              <p class="mt-1 text-sm leading-relaxed text-muted">Before anything is saved as final, the agent repeats product, size, and quantity. A wrong inch or a wrong ton is caught while the customer is still on the line.</p>
+            </div>
+          </li>
+          <li class="flex gap-4 rounded-3xl border border-line bg-paper p-5">
+            <span class="display text-2xl text-maroon">4</span>
+            <div>
+              <p class="font-semibold">Name, phone, and where it goes</p>
+              <p class="mt-1 text-sm leading-relaxed text-muted">Home delivery with installation, or store pickup. If the customer only named the products, the agent asks for the rest instead of guessing.</p>
+            </div>
+          </li>
+          <li class="flex gap-4 rounded-3xl border border-line bg-paper p-5">
+            <span class="display text-2xl text-maroon">5</span>
+            <div>
+              <p class="font-semibold">The order is a list the store can bill</p>
+              <p class="mt-1 text-sm leading-relaxed text-muted">Each line has a product, a size, and a quantity. The floor bills and dispatches from that list. The talk stays attached, so a dispute can be checked against what was confirmed.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="talk" class="mx-auto max-w-6xl px-5 py-16 md:py-20">
+      <div class="max-w-3xl">
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-maroon">The kind of order this is for</p>
+        <h2 class="display mt-3 text-3xl leading-tight sm:text-4xl">“55 inch smart TV. 1.5 ton 5 star AC.” That is a complete order brief.</h2>
+        <p class="mt-4 text-lg leading-relaxed text-muted">
+          Nobody on a Croma floor speaks in catalogue codes. The same television is “55 inch”, “smart TV”, “4K wala”, or “badi screen”. The same air conditioner is “1.5 ton”, “5 star”, “inverter AC”, or “split”. Redjinni’s order work is to hear those words as the products the store stocks, keep the size stuck to the right item, and let the customer correct it in the same conversation.
+        </p>
+      </div>
+
+      <div class="mt-10 grid gap-5 lg:grid-cols-2">
+        <article class="rounded-[28px] border border-line bg-card p-6 sm:p-8">
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-maroon">What the customer says</p>
+          <ul class="mt-5 space-y-4 text-[15px] leading-relaxed">
+            <li class="border-b border-line pb-4">“55 inch 4K smart TV, soundbar ke saath.”</li>
+            <li class="border-b border-line pb-4">“1.5 ton 5 star inverter AC. Installation chahiye. Ghar pe bhej dena.”</li>
+            <li class="border-b border-line pb-4">“Fridge hata do. 300 litre double door daal do.”</li>
+            <li>“Ek wireless earphone aur 20,000 mAh power bank badha dena.”</li>
+          </ul>
+          <p class="mt-5 text-sm leading-relaxed text-muted">Short, messy, and normal. The agent does not ask the customer to restart in English or to spell a model number.</p>
+        </article>
+        <article class="rounded-[28px] bg-deep p-6 text-[#fff8ef] sm:p-8">
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-gold">What the store receives</p>
+          <div class="mt-5 overflow-hidden rounded-2xl bg-[#fff8ef] text-ink">
+            <div class="flex items-center justify-between px-4 py-3 text-xs">
+              <span class="font-semibold uppercase tracking-wide text-maroon">Store order</span>
+              <span class="text-muted">Confirmed on the call</span>
+            </div>
+            <table class="w-full text-left text-sm">
+              <thead class="bg-paper text-xs uppercase tracking-wide text-muted">
+                <tr>
+                  <th class="px-4 py-2 font-semibold">Heard as</th>
+                  <th class="px-4 py-2 font-semibold">Billed as</th>
+                  <th class="px-4 py-2 font-semibold">Qty</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-t border-line">
+                  <td class="px-4 py-3">55 inch 4K</td>
+                  <td class="px-4 py-3 font-medium">55 inch 4K smart TV</td>
+                  <td class="px-4 py-3">1</td>
+                </tr>
+                <tr class="border-t border-line">
+                  <td class="px-4 py-3">1.5 ton 5 star</td>
+                  <td class="px-4 py-3 font-medium">1.5 ton 5 star split AC</td>
+                  <td class="px-4 py-3">1</td>
+                </tr>
+                <tr class="border-t border-line">
+                  <td class="px-4 py-3">soundbar</td>
+                  <td class="px-4 py-3 font-medium">Soundbar</td>
+                  <td class="px-4 py-3">1</td>
+                </tr>
+                <tr class="border-t border-line">
+                  <td class="px-4 py-3">wireless earphone</td>
+                  <td class="px-4 py-3 font-medium">Wireless earphones</td>
+                  <td class="px-4 py-3">1</td>
+                </tr>
+                <tr class="border-t border-line">
+                  <td class="px-4 py-3">power bank 20000</td>
+                  <td class="px-4 py-3 font-medium">20,000 mAh power bank</td>
+                  <td class="px-4 py-3">1</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="px-4 py-3 text-xs text-muted">A later line — “fridge hata do, 300 litre double door daal do” — replaces the refrigerator. The floor sees the last confirmed list.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="bg-[#efe6da] py-16 md:py-20">
+      <div class="mx-auto max-w-6xl px-5">
+        <div class="max-w-3xl">
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-maroon">Inside one order</p>
+          <h2 class="display mt-3 text-3xl leading-tight sm:text-4xl">Every confirmed talk becomes an order the store can bill.</h2>
+          <p class="mt-4 leading-relaxed text-muted">
+            Redjinni’s order function covers the whole path from spoken list to something the Croma floor can pick, bill, and dispatch. It is not a transcript left in a notebook. The useful part is the structured order: lines, sizes, who it is for, and whether it leaves the store with installation or waits for pickup.
+          </p>
+        </div>
+        <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <article class="rounded-3xl bg-card p-6">
+            <p class="display text-xl">Line items</p>
+            <p class="mt-2 text-sm leading-relaxed text-muted">Each thing the customer asked for sits on its own line, tied to a product the store sells. A 55 inch TV does not get mixed into the soundbar line.</p>
+          </article>
+          <article class="rounded-3xl bg-card p-6">
+            <p class="display text-xl">Size and capacity</p>
+            <p class="mt-2 text-sm leading-relaxed text-muted">55 inch, 1.5 ton, 5 star, 300 litre, 8 kg, 1 piece. The number stays with the product it was spoken next to, including a later change.</p>
+          </article>
+          <article class="rounded-3xl bg-card p-6">
+            <p class="display text-xl">Spoken corrections</p>
+            <p class="mt-2 text-sm leading-relaxed text-muted">“1.5 ton nahi, 1 ton.” “Yeh hata do.” “Ek soundbar add karo.” The agent updates the same order and reads the new list.</p>
+          </article>
+          <article class="rounded-3xl bg-card p-6">
+            <p class="display text-xl">Customer</p>
+            <p class="mt-2 text-sm leading-relaxed text-muted">Name and phone, so the bill has a person on it. If they skip it, the agent asks before closing.</p>
+          </article>
+          <article class="rounded-3xl bg-card p-6">
+            <p class="display text-xl">Delivery or installation</p>
+            <p class="mt-2 text-sm leading-relaxed text-muted">“Ghar pe install karke bhej dena” and “store se le jayenge” are different orders. The address or the pickup note is part of the order, not a separate chat.</p>
+          </article>
+          <article class="rounded-3xl bg-card p-6">
+            <p class="display text-xl">A read-back</p>
+            <p class="mt-2 text-sm leading-relaxed text-muted">The agent confirms the basket out loud. The store bills the confirmed version, and the conversation is there if someone says the size was different.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="language" class="mx-auto max-w-6xl px-5 py-16 md:py-20">
+      <div class="grid gap-10 lg:grid-cols-2 lg:items-center">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-maroon">Store language</p>
+          <h2 class="display mt-3 text-3xl leading-tight sm:text-4xl">It has to understand the floor, not a script.</h2>
+          <p class="mt-4 leading-relaxed text-muted">
+            A good order agent fails if it only understands polished sentences. Redjinni is meant for the mix a Croma electronics store already uses: Hindi, English, and the half-and-half line in between. The customer can stack products, interrupt with a change, and use the name they use for a television, an AC, or a pair of earphones.
+          </p>
+          <p class="mt-4 leading-relaxed text-muted">
+            You decide the selling names. If the floor says “badi screen”, that can point at the 55 inch television you stock. If you stock two 1.5 ton ACs, you teach both, and the agent asks which one when the size alone is not enough. It should not silently pick.
+          </p>
+        </div>
+        <div class="rounded-[28px] border border-line bg-card p-6 sm:p-8">
+          <p class="text-sm font-semibold">A Saturday on the Croma floor</p>
+          <div class="mt-4 space-y-4 text-sm leading-relaxed text-muted">
+            <p>The TV wall is in the middle of a 55 inch demo. A customer calls and says the whole house list in one go: 55 inch 4K smart TV, 1.5 ton 5 star AC, 300 litre double door fridge, and a soundbar.</p>
+            <p>Nobody on the floor can write and demonstrate at the same time. Redjinni takes the call, repeats four lines, and the customer adds “wireless earphone bhi”. The fifth line is added. The address is the same as the last delivery, so the agent confirms it instead of making them spell the lane again. Installation stays on the AC line.</p>
+            <p class="text-ink">When the demo ends, the order is already a list. The store bills five lines. Nothing was reconstructed from memory.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="border-y border-line bg-card py-16 md:py-20">
+      <div class="mx-auto max-w-6xl px-5">
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-maroon">The Croma electronics store</p>
+        <h2 class="display mt-3 max-w-3xl text-3xl leading-tight sm:text-4xl">A full electronics floor, described the way customers already shop it.</h2>
+        <p class="mt-4 max-w-3xl leading-relaxed text-muted">
+          A Croma electronics store is one floor with many counters. Televisions face the entrance. Air conditioners, refrigerators, and washing machines sit as large appliances. Mobiles and laptops are on the counters people stop at first. Audio, kitchen appliances, and accessories fill the space between. Customers rarely say a model code. They describe the product by size, capacity, brand, and what they want it to do. Redjinni takes that description and writes it as a store order.
+        </p>
+        <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <article class="rounded-3xl border border-line p-5">
+            <p class="display text-xl">Televisions</p>
+            <p class="mt-2 text-sm leading-relaxed text-muted">Smart TVs from 32 inch to 75 inch and above, HD, 4K, and QLED. Customers say “badi screen”, “4K wala”, or “55 inch Android TV”, often with a soundbar in the same breath.</p>
+          </article>
+          <article class="rounded-3xl border border-line p-5">
+            <p class="display text-xl">Air conditioners</p>
+            <p class="mt-2 text-sm leading-relaxed text-muted">Split ACs in 1 ton, 1.5 ton, and 2 ton, 3 star and 5 star, inverter and non-inverter. The order has to keep the ton, the star rating, and whether installation is included.</p>
+          </article>
+          <article class="rounded-3xl border border-line p-5">
+            <p class="display text-xl">Refrigerators</p>
+            <p class="mt-2 text-sm leading-relaxed text-muted">Single door, double door, and side by side, spoken in litres. “300 litre double door” and “inverter fridge” are the lines the floor hears, not the catalogue title.</p>
+          </article>
+          <article class="rounded-3xl border border-line p-5">
+            <p class="display text-xl">Washing machines</p>
+            <p class="mt-2 text-sm leading-relaxed text-muted">Front load and top load, fully automatic and semi, in kilograms. A customer may change 7 kg to 8 kg before the order is confirmed.</p>
+          </article>
+          <article class="rounded-3xl border border-line p-5">
+            <p class="display text-xl">Mobiles &amp; tablets</p>
+            <p class="mt-2 text-sm leading-relaxed text-muted">Phones and tablets by brand and storage. “128 GB wala”, “5G phone”, or a name said the way the customer remembers it, plus a cover or a screen guard on the same order.</p>
+          </article>
+          <article class="rounded-3xl border border-line p-5">
+            <p class="display text-xl">Laptops</p>
+            <p class="mt-2 text-sm leading-relaxed text-muted">Laptops and monitors spoken by RAM, storage, and screen size. A bag, a mouse, or a keyboard is often added before the call ends.</p>
+          </article>
+          <article class="rounded-3xl border border-line p-5">
+            <p class="display text-xl">Audio</p>
+            <p class="mt-2 text-sm leading-relaxed text-muted">Wireless earphones, headphones, soundbars, and party speakers. Customers say “boAt wala”, “AirPods jaisa”, or “TV ke neeche wala soundbar”.</p>
+          </article>
+          <article class="rounded-3xl border border-line p-5">
+            <p class="display text-xl">Kitchen &amp; home</p>
+            <p class="mt-2 text-sm leading-relaxed text-muted">Microwaves, mixer grinders, induction cooktops, air fryers, vacuum cleaners, and irons. Capacity and piece count stay on the line they were spoken with.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="inside" class="mx-auto max-w-6xl px-5 py-16 md:py-20">
+      <div class="grid gap-8 lg:grid-cols-[1fr_1fr]">
+        <div class="rounded-[28px] bg-deep p-7 text-[#fff8ef] sm:p-9">
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-gold">Your side</p>
+          <h2 class="display mt-3 text-3xl">You keep the floor. Redjinni keeps the order.</h2>
+          <ul class="mt-6 space-y-3 text-sm leading-relaxed text-[#f3e6d4]">
+            <li>Set the products, sizes, and prices the Croma floor really sells.</li>
+            <li>Stay on the TV demo, the appliance aisle, or the billing desk.</li>
+            <li>Open a confirmed order and bill exactly those lines.</li>
+            <li>Use the read-back when a customer says the size was different.</li>
+          </ul>
+        </div>
+        <div class="rounded-[28px] border border-line bg-card p-7 sm:p-9">
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-maroon">Redjinni’s side</p>
+          <h2 class="display mt-3 text-3xl">The talk is handled until it is an order.</h2>
+          <ul class="mt-6 space-y-3 text-sm leading-relaxed text-muted">
+            <li>Answers while the floor is busy.</li>
+            <li>Pulls products, sizes, and quantities out of ordinary store speech.</li>
+            <li>Accepts add, remove, and size changes before confirming.</li>
+            <li>Asks for name, phone, and delivery or installation when they were not said.</li>
+            <li>Leaves a line-by-line order instead of a loose note.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-8 overflow-hidden rounded-[28px] border border-line">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-paper text-xs uppercase tracking-wide text-muted">
+            <tr>
+              <th class="px-5 py-4 font-semibold">On the floor today</th>
+              <th class="px-5 py-4 font-semibold">With the Redjinni order agent</th>
+            </tr>
+          </thead>
+          <tbody class="bg-card">
+            <tr class="border-t border-line">
+              <td class="px-5 py-4 text-muted">Missed call during a demo</td>
+              <td class="px-5 py-4">The list is taken and confirmed without waiting for a free executive</td>
+            </tr>
+            <tr class="border-t border-line">
+              <td class="px-5 py-4 text-muted">A scribbled “TV 55”</td>
+              <td class="px-5 py-4">55 inch 4K smart TV and a soundbar on separate lines</td>
+            </tr>
+            <tr class="border-t border-line">
+              <td class="px-5 py-4 text-muted">Customer must call back to change the ton</td>
+              <td class="px-5 py-4">“1 ton kar do” updates the open order and is read back</td>
+            </tr>
+            <tr class="border-t border-line">
+              <td class="px-5 py-4 text-muted">Installation address remembered by one person</td>
+              <td class="px-5 py-4">Delivery or installation is written on the same order</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="pricing" class="bg-deep py-16 text-[#fff8ef] md:py-20">
+      <div class="mx-auto grid max-w-6xl items-start gap-10 px-5 lg:grid-cols-[1fr_0.86fr]">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-gold">The pack</p>
+          <h2 class="display mt-3 text-3xl leading-tight sm:text-5xl">Half the listed price. The full order agent.</h2>
+          <p class="mt-4 max-w-xl text-lg leading-relaxed text-[#f3e6d4]/90">
+            This pack is for a Croma electronics store that wants Redjinni taking spoken orders — the 55 inch TV and 1.5 ton AC kind of list — and turning them into something the floor can bill. The listed price is ₹19,999. You pay ₹9,999 plus GST. That is 50% off.
+          </p>
+          <dl class="mt-8 grid gap-4 sm:grid-cols-2">
+            <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+              <dt class="text-xs uppercase tracking-[0.14em] text-gold">Talk time</dt>
+              <dd class="display mt-2 text-2xl">500</dd>
+              <p class="mt-1 text-sm text-[#f3e6d4]/75">500 minutes for taking, correcting, and confirming orders.</p>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+              <dt class="text-xs uppercase tracking-[0.14em] text-gold">Price</dt>
+              <dd class="mt-2 text-sm text-[#f3e6d4]/60 line-through">₹19,999</dd>
+              <p class="display text-2xl">₹9,999 <span class="font-sans text-base text-gold">+ GST</span></p>
+            </div>
+          </dl>
+        </div>
+
+        <article class="rounded-[28px] bg-[#fff8ef] p-6 text-ink shadow-slip sm:p-8">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-maroon">Redjinni order pack</p>
+              <h3 class="display mt-2 text-3xl">Order agent</h3>
+            </div>
+            <span class="rounded-full bg-gold px-3 py-1 text-xs font-bold uppercase tracking-wide text-deep">50% off</span>
+          </div>
+          <div class="mt-5 flex items-end gap-3">
+            <p class="text-lg text-muted line-through">₹19,999</p>
+            <p class="display text-5xl leading-none">₹9,999</p>
+          </div>
+          <p class="mt-2 text-sm font-semibold text-maroon">+ GST</p>
+          <p class="mt-4 rounded-2xl bg-paper px-4 py-3 text-sm leading-relaxed">
+            <span class="font-semibold">500 minutes.</span>
+            Use them on the order conversations — new lists, corrections, and read-backs.
+          </p>
+          <ul class="mt-5 space-y-2.5 text-sm leading-relaxed">
+            <li class="flex gap-2"><span class="text-leaf">✓</span> Spoken order taking for a Croma electronics catalogue</li>
+            <li class="flex gap-2"><span class="text-leaf">✓</span> Everyday names such as 55 inch TV, 1.5 ton AC, and front load</li>
+            <li class="flex gap-2"><span class="text-leaf">✓</span> Inch, ton, litre, star rating, colour, and piece</li>
+            <li class="flex gap-2"><span class="text-leaf">✓</span> Add, remove, and quantity change in the same talk</li>
+            <li class="flex gap-2"><span class="text-leaf">✓</span> Read-back before the order is confirmed</li>
+            <li class="flex gap-2"><span class="text-leaf">✓</span> Customer, phone, and delivery or pickup on the order</li>
+            <li class="flex gap-2"><span class="text-leaf">✓</span> A line-by-line list the store bills from</li>
+          </ul>
+          <a href="#enquire" class="mt-6 inline-flex w-full justify-center rounded-full bg-maroon px-5 py-3 text-sm font-semibold text-white hover:bg-deep">Enquire for this pack</a>
+          <p class="mt-3 text-center text-xs text-muted">One-time pack price. GST is extra on ₹9,999.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="mx-auto max-w-6xl px-5 py-16 md:py-20">
+      <div class="max-w-3xl">
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-maroon">Minutes</p>
+        <h2 class="display mt-3 text-3xl leading-tight sm:text-4xl">500 minutes on this pack.</h2>
+        <p class="mt-4 leading-relaxed text-muted">
+          The pack includes 500 minutes of talk time for order conversations. A short electronics order — one television, a confirmation, a name, an address — uses a small part of a minute. A full appliance list, with size changes and installation, uses more.
+        </p>
+      </div>
+      <div class="mt-8 grid gap-4 md:grid-cols-3">
+        <article class="rounded-3xl border border-line bg-card p-6">
+          <p class="text-xs font-semibold uppercase tracking-wide text-muted">Included</p>
+          <p class="display mt-2 text-4xl">500</p>
+          <p class="mt-2 text-sm text-muted">Minutes that come with the ₹9,999 + GST pack.</p>
+        </article>
+        <article class="rounded-3xl border border-line bg-card p-6">
+          <p class="text-xs font-semibold uppercase tracking-wide text-muted">Free</p>
+          <p class="display mt-2 text-4xl">500</p>
+          <p class="mt-2 text-sm text-muted">Extra minutes on this offer. They are not a separate bill.</p>
+        </article>
+        <article class="rounded-3xl bg-maroon p-6 text-[#fff8ef]">
+          <p class="text-xs font-semibold uppercase tracking-wide text-gold">You can use</p>
+          <p class="display mt-2 text-4xl">500</p>
+          <p class="mt-2 text-sm text-[#f3e6d4]">Minutes in total for taking, correcting, and confirming orders.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="bg-card py-16 md:py-20">
+      <div class="mx-auto max-w-3xl px-5">
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-maroon">Questions</p>
+        <h2 class="display mt-3 text-3xl">Before you put it on the Croma floor</h2>
+        <div class="mt-8 divide-y divide-line border-y border-line">
+          <details class="group py-4" open>
+            <summary class="cursor-pointer list-none font-semibold">What does the customer actually have to say?</summary>
+            <p class="mt-2 leading-relaxed text-muted">The products and the sizes, in normal store words. “55 inch smart TV, 1.5 ton 5 star AC” is enough to start. Redjinni asks for anything still missing — usually the name, phone, and whether it is delivery with installation or store pickup — then reads the full order back.</p>
+          </details>
+          <details class="group py-4">
+            <summary class="cursor-pointer list-none font-semibold">What if they use the wrong spelling or a local name?</summary>
+            <p class="mt-2 leading-relaxed text-muted">That is the point of this agent. “55 inch”, “badi screen”, and “4K wala” can point at the television you stock. “1.5 ton”, “inverter”, and “5 star” can point at the air conditioner. You set those selling names. If two products could match, the agent should ask which one, not guess.</p>
+          </details>
+          <details class="group py-4">
+            <summary class="cursor-pointer list-none font-semibold">Can they change the order after saying it?</summary>
+            <p class="mt-2 leading-relaxed text-muted">Yes, in the same conversation. “AC 1 ton kar do”, “fridge hata do”, or “soundbar bhi” updates the list. The agent repeats the new basket before it is confirmed.</p>
+          </details>
+          <details class="group py-4">
+            <summary class="cursor-pointer list-none font-semibold">What is written on the finished order?</summary>
+            <p class="mt-2 leading-relaxed text-muted">Each product with its size and quantity, the customer name and phone, and delivery, installation, or pickup. The store bills from those lines. The spoken confirmation is what the lines are based on.</p>
+          </details>
+          <details class="group py-4">
+            <summary class="cursor-pointer list-none font-semibold">Is ₹9,999 the full price?</summary>
+            <p class="mt-2 leading-relaxed text-muted">₹9,999 is the pack price after 50% off the listed ₹19,999. GST is extra. The 500 free minutes are included in this offer and are not billed again.</p>
+          </details>
+          <details class="group py-4">
+            <summary class="cursor-pointer list-none font-semibold">What are the minutes for?</summary>
+            <p class="mt-2 leading-relaxed text-muted">They are the time Redjinni spends in order conversations: hearing the list, asking follow-ups, applying changes, and reading the order back. The pack carries 500 minutes.</p>
+          </details>
+          <details class="group py-4">
+            <summary class="cursor-pointer list-none font-semibold">Does my staff have to sit on every call?</summary>
+            <p class="mt-2 leading-relaxed text-muted">No. The agent takes the spoken order while the floor keeps working. Your staff comes in when there is a confirmed list to bill, or when a customer asks for a person.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="enquire" class="mx-auto max-w-6xl px-5 py-16 md:py-20">
+      <div class="grid gap-8 rounded-[32px] bg-deep p-6 text-[#fff8ef] sm:p-10 lg:grid-cols-[1fr_0.9fr] lg:items-start">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-gold">Get the pack</p>
+          <h2 class="display mt-3 text-3xl leading-tight sm:text-4xl">Put Redjinni on the orders a Croma electronics store already hears.</h2>
+          <p class="mt-4 leading-relaxed text-[#f3e6d4]/90">
+            The pack is ₹9,999 + GST — 50% off ₹19,999 — with 500 minutes. Choose an available coupon, then apply it. WELCOME 99 brings the price to ₹99 + GST.
+          </p>
+          <p class="mt-6 text-sm text-[#f3e6d4]/80">
+            Or write directly to
+            <a class="font-semibold text-gold underline decoration-gold/40 underline-offset-2" href="mailto:contact@redjinni.com">contact@redjinni.com</a>
+          </p>
+        </div>
+        <form id="enquiry-form" class="rounded-3xl bg-[#fff8ef] p-5 text-ink sm:p-6">
+          <div class="grid gap-3">
+            <div class="rounded-2xl bg-paper px-4 py-3">
+              <p class="text-xs font-semibold uppercase tracking-[0.14em] text-maroon">Pack price</p>
+              <p id="price-was" class="mt-1 hidden text-sm text-muted line-through">₹9,999</p>
+              <p class="display text-3xl leading-none">
+                <span id="price-now">₹9,999</span>
+                <span class="font-sans text-sm font-semibold text-maroon">+ GST</span>
+              </p>
+              <p id="price-note" class="mt-2 text-sm leading-relaxed text-muted">Choose an available coupon, then apply it.</p>
+            </div>
+            <label class="block text-sm font-medium">
+              Store name
+              <input required name="shop" class="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5 outline-none ring-maroon/30 focus:ring-2" />
+            </label>
+            <label class="block text-sm font-medium">
+              Your name
+              <input required name="name" class="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5 outline-none ring-maroon/30 focus:ring-2" />
+            </label>
+            <label class="block text-sm font-medium">
+              Email
+              <input required name="email" type="email" autocomplete="email" class="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5 outline-none ring-maroon/30 focus:ring-2" />
+            </label>
+            <label class="block text-sm font-medium">
+              Mobile
+              <input required name="phone" inputmode="tel" class="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5 outline-none ring-maroon/30 focus:ring-2" />
+            </label>
+            <label class="block text-sm font-medium">
+              City
+              <input required name="city" class="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5 outline-none ring-maroon/30 focus:ring-2" />
+            </label>
+            <label class="block text-sm font-medium">
+              Password
+              <input required name="password" type="password" autocomplete="new-password" class="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5 outline-none ring-maroon/30 focus:ring-2" />
+            </label>
+            <div>
+              <p class="block text-sm font-medium">Available coupons</p>
+              <button id="open-coupons" type="button" class="mt-1 w-full rounded-xl border border-maroon bg-white px-3 py-2.5 text-sm font-semibold text-maroon hover:bg-maroon hover:text-white">View all coupons</button>
+              <label for="coupon-code" class="mt-3 block text-sm font-medium">Coupon code</label>
+              <div class="mt-1 flex gap-2">
+                <input id="coupon-code" name="coupon" autocomplete="off" placeholder="Coupon code" class="w-full rounded-xl border border-line bg-white px-3 py-2.5 outline-none ring-maroon/30 focus:ring-2" />
+                <button id="apply-coupon" type="button" class="shrink-0 rounded-xl border border-maroon px-4 py-2.5 text-sm font-semibold text-maroon hover:bg-maroon hover:text-white">Apply</button>
+              </div>
+              <p id="coupon-note" class="mt-1 text-sm"></p>
+            </div>
+            <button type="submit" class="mt-1 rounded-full bg-maroon px-5 py-3 text-sm font-semibold text-white hover:bg-deep">Buy now</button>
+            <p id="form-note" class="mt-1 hidden text-sm"></p>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="coupon-popup" class="fixed inset-0 z-50 hidden items-end justify-center bg-[#2a1016]/70 p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="coupon-popup-title">
+    <div class="w-full max-w-md rounded-3xl bg-[#fff8ef] p-5 text-ink shadow-slip sm:p-6">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-maroon">Available coupons</p>
+          <h3 id="coupon-popup-title" class="display mt-1 text-2xl">All coupons</h3>
+        </div>
+        <button id="close-coupons" type="button" class="rounded-full border border-line px-3 py-1 text-sm font-semibold text-ink">Close</button>
+      </div>
+      <ul id="coupon-list" class="mt-4 space-y-3"></ul>
+    </div>
+  </div>
+
+  <footer class="border-t border-line bg-card">
+    <div class="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p class="display text-lg text-ink">Redjinni</p>
+        <p class="mt-1">© 2014 Redjinni Private Limited</p>
+      </div>
+      <div class="flex flex-col gap-1 sm:items-end">
+        <a href="mailto:contact@redjinni.com" class="hover:text-ink">contact@redjinni.com</a>
+        <a href="mailto:support@redjinni.com" class="hover:text-ink">support@redjinni.com</a>
+        <a href="https://www.redjinni.com/" class="hover:text-ink">redjinni.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const menuBtn = document.getElementById("menu-btn");
+    const menu = document.getElementById("menu");
+    menuBtn.addEventListener("click", () => {
+      const open = menu.classList.toggle("hidden") === false;
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    menu.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        menu.classList.add("hidden");
+        menuBtn.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    const BASE_PRICE = 9999;
+    const COUPONS = [
+      {
+        label: "WELCOME 99",
+        key: "WELCOME99",
+        price: 99,
+        detail: "Pay only Rs 99 + GST and get started with Redjinni AI.",
+      },
+      {
+        label: "7226008907",
+        key: "7226008907",
+        price: 99,
+        hidden: true,
+      },
+    ];
+    const COUPON_SUCCESS = "Congratulations..!! Coupon Code is Applied..!! Pay only Rs 99 and Get Started with Redjinni AI..!!";
+    const ROLE_API = "https://api-main.ibcrm.in/api/user-role-by-phone";
+    const SIGNUP_API = "https://api-main.ibcrm.in/api/twillio-create-user-signup";
+    const PAYMENT_ORDER_URL = "https://payment.ibdelight.in/api/createOrder";
+    const CASHFREE_ORDERS_URL = "https://api.cashfree.com/pg/orders";
+    const CASHFREE_APP_ID = "%VITE_CASHFREE_APP_ID%";
+    const CASHFREE_SECRET_KEY = "%VITE_CASHFREE_SECRET_KEY%";
+    const PAYMENT_SITE = "https://richa.infinitybrains.com";
+    const GST_RATE = 1.18;
+    const openCoupons = document.getElementById("open-coupons");
+    const closeCoupons = document.getElementById("close-coupons");
+    const couponPopup = document.getElementById("coupon-popup");
+    const couponList = document.getElementById("coupon-list");
+    const couponInput = document.getElementById("coupon-code");
+    const couponNote = document.getElementById("coupon-note");
+    const applyButton = document.getElementById("apply-coupon");
+    const formNote = document.getElementById("form-note");
+    const buyForm = document.getElementById("enquiry-form");
+    const buyButton = buyForm.querySelector('[type="submit"]');
+    const priceNow = document.getElementById("price-now");
+    const priceWas = document.getElementById("price-was");
+    const priceNote = document.getElementById("price-note");
+    let payable = BASE_PRICE;
+    let appliedCoupon = "";
+
+    const rupee = (amount) => "₹" + Number(amount).toLocaleString("en-IN");
+    const last10 = (value) => {
+      const digits = String(value || "").replace(/\D/g, "");
+      return digits.length >= 10 ? digits.slice(-10) : digits;
+    };
+    const couponKey = (value) => {
+      const compact = String(value || "").replace(/\s+/g, "").toUpperCase();
+      const digits = compact.replace(/\D/g, "");
+      if (digits.length >= 10 && compact.replace(/^\+/, "") === digits) return digits.slice(-10);
+      return compact;
+    };
+    const showCouponNote = (message, ok) => {
+      couponNote.textContent = message;
+      couponNote.className = "mt-1 text-sm " + (ok ? "text-leaf" : "text-maroon");
+    };
+    const showFormNote = (message, ok) => {
+      formNote.textContent = message;
+      formNote.className = "mt-1 text-sm " + (ok ? "text-leaf" : "text-maroon");
+    };
+    const renderPrice = () => {
+      priceNow.textContent = rupee(payable);
+      if (payable < BASE_PRICE) {
+        priceWas.classList.remove("hidden");
+        priceNote.textContent = COUPON_SUCCESS;
+      } else {
+        priceWas.classList.add("hidden");
+        priceNote.textContent = "Choose an available coupon, then apply it.";
+      }
+    };
+
+    const findCoupon = (value) => COUPONS.find((coupon) => coupon.key === couponKey(value));
+
+    const roleKey = (value) => String(value || "").replace(/[^a-z]/gi, "").toLowerCase();
+
+    const roleQualifies = (data) => {
+      if (!data || typeof data !== "object") return false;
+      if (
+        data.is_businessintelligentexecutive === true ||
+        data.is_csi === true ||
+        data.is_cse === true ||
+        data.is_salesperson === true ||
+        data.is_bie_csi_cse === true
+      ) {
+        return true;
+      }
+      const role = roleKey(data.role);
+      return (
+        role === "businessintelligentexecutive" ||
+        role === "businessintelligent" ||
+        role === "bussinessintelligent" ||
+        role === "bie" ||
+        role === "csi" ||
+        role === "cse" ||
+        role === "salesperson"
+      );
+    };
+
+    async function applyRoleCoupon(phone) {
+      applyButton.disabled = true;
+      applyButton.textContent = "Checking";
+      try {
+        const response = await fetch(
+          ROLE_API + "?phone=" + encodeURIComponent("+91" + phone),
+          { headers: { Accept: "application/json" } }
+        );
+        const body = await response.json().catch(() => ({}));
+        const data = body?.data || {};
+        if (roleQualifies(data)) {
+          payable = 99;
+          appliedCoupon = phone;
+          couponInput.value = phone;
+          renderPrice();
+          showCouponNote(COUPON_SUCCESS, true);
+          return true;
+        }
+        showCouponNote(
+          body.message || "This coupon code is not valid. The price stays ₹9,999 + GST.",
+          false
+        );
+        return false;
+      } catch (error) {
+        showCouponNote("This phone number could not be checked. The price stays ₹9,999 + GST.", false);
+        return false;
+      } finally {
+        applyButton.disabled = false;
+        applyButton.textContent = "Apply";
+      }
+    }
+
+    async function applyCoupon() {
+      const match = findCoupon(couponInput.value);
+      payable = BASE_PRICE;
+      appliedCoupon = "";
+      renderPrice();
+      const typed = couponKey(couponInput.value);
+      if (!typed) {
+        showCouponNote("Enter a coupon code.", false);
+        return false;
+      }
+      if (match) {
+        payable = match.price;
+        appliedCoupon = match.key;
+        couponInput.value = match.label;
+        renderPrice();
+        showCouponNote(COUPON_SUCCESS, true);
+        return true;
+      }
+      const phone = last10(couponInput.value);
+      if (phone.length === 10 && phone === typed) {
+        return applyRoleCoupon(phone);
+      }
+      showCouponNote("This coupon code is not valid. The price stays ₹9,999 + GST.", false);
+      return false;
+    }
+
+    const showCouponPopup = () => {
+      couponPopup.classList.remove("hidden");
+      couponPopup.classList.add("flex");
+    };
+    const hideCouponPopup = () => {
+      couponPopup.classList.add("hidden");
+      couponPopup.classList.remove("flex");
+    };
+
+    COUPONS.filter((coupon) => !coupon.hidden).forEach((coupon) => {
+      const item = document.createElement("li");
+      item.className = "rounded-2xl border border-line bg-white p-4";
+      item.innerHTML =
+        '<p class="text-xs font-semibold uppercase tracking-[0.14em] text-maroon">Coupon</p>' +
+        '<p class="display mt-1 text-2xl">' + coupon.label + "</p>" +
+        '<p class="mt-1 text-sm text-muted">' + coupon.detail + "</p>";
+      const useButton = document.createElement("button");
+      useButton.type = "button";
+      useButton.className = "mt-3 w-full rounded-full bg-maroon px-4 py-2.5 text-sm font-semibold text-white hover:bg-deep";
+      useButton.textContent = "Use this coupon";
+      useButton.addEventListener("click", () => {
+        couponInput.value = coupon.label;
+        applyCoupon();
+        hideCouponPopup();
+      });
+      item.appendChild(useButton);
+      couponList.appendChild(item);
+    });
+
+    openCoupons.addEventListener("click", showCouponPopup);
+    closeCoupons.addEventListener("click", hideCouponPopup);
+    couponPopup.addEventListener("click", (event) => {
+      if (event.target === couponPopup) hideCouponPopup();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") hideCouponPopup();
+    });
+    applyButton.addEventListener("click", applyCoupon);
+    couponInput.addEventListener("input", () => {
+      const typed = couponKey(couponInput.value);
+      const match = findCoupon(couponInput.value);
+      if (match && match.hidden) {
+        applyCoupon();
+        return;
+      }
+      if (appliedCoupon && typed !== appliedCoupon) {
+        payable = BASE_PRICE;
+        appliedCoupon = "";
+        renderPrice();
+        couponNote.textContent = "";
+      }
+    });
+
+    buyForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const typedCoupon = couponKey(couponInput.value);
+      if (typedCoupon && typedCoupon !== appliedCoupon) {
+        const ok = await applyCoupon();
+        if (!ok) return;
+      }
+
+      const data = new FormData(buyForm);
+      const contact = last10(data.get("phone"));
+      const password = String(data.get("password") || "");
+      if (contact.length !== 10) {
+        showFormNote("Enter a 10-digit mobile number.", false);
+        return;
+      }
+
+      buyButton.disabled = true;
+      buyButton.textContent = "Creating account";
+      formNote.classList.add("hidden");
+      try {
+        const response = await fetch(SIGNUP_API, {
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: String(data.get("name") || "").trim(),
+            email: String(data.get("email") || "").trim(),
+            contact_no: contact,
+            location: String(data.get("city") || "").trim(),
+            customer_care_head_no: "",
+            password,
+            confirmPassword: password,
+            minute: "10",
+            role: "admin",
+          }),
+        });
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok || body.status === false) {
+          throw new Error(body.message || "Signup failed.");
+        }
+
+        buyButton.textContent = "Opening payment";
+        const amountWithGst = Number((payable * GST_RATE).toFixed(2));
+        await startCashfreePayment({
+          name: String(data.get("name") || "").trim(),
+          email: String(data.get("email") || "").trim(),
+          contact,
+          amountWithGst,
+          signupBody: body,
+        });
+      } catch (error) {
+        showFormNote(error.message || "Signup failed. Please try again.", false);
+        buyButton.disabled = false;
+        buyButton.textContent = "Buy now";
+      }
+    });
+
+    const signupToken = (body) =>
+      body?.token ||
+      body?.access_token ||
+      body?.data?.token ||
+      body?.data?.access_token ||
+      body?.data?.data?.token ||
+      "";
+
+    const paymentReturnOrigin = () => {
+      const live = String(location.origin || "").replace(/\/$/, "");
+      return live.startsWith("https://") ? live : PAYMENT_SITE;
+    };
+
+    async function startCashfreePayment({ name, email, contact, amountWithGst, signupBody }) {
+      if (
+        !CASHFREE_APP_ID ||
+        !CASHFREE_SECRET_KEY ||
+        CASHFREE_APP_ID.includes("%") ||
+        CASHFREE_SECRET_KEY.includes("%")
+      ) {
+        throw new Error("Payment is not configured. Set VITE_CASHFREE_APP_ID and VITE_CASHFREE_SECRET_KEY.");
+      }
+      if (typeof window.Cashfree !== "function") {
+        throw new Error("Account created, but the payment page did not load. Refresh and try Buy now again.");
+      }
+      const token = signupToken(signupBody);
+      const setCookie = (key, value) => {
+        document.cookie = key + "=" + encodeURIComponent(value || "") + "; path=/; max-age=31536000; SameSite=Strict";
+      };
+      if (token) {
+        setCookie("CallingAgent", token);
+        setCookie("token", token);
+        localStorage.setItem("ibcrmtoken", token);
+        localStorage.setItem("signup_token", token);
+      }
+      setCookie("email", email);
+      setCookie("name", name);
+      setCookie("contact_no", contact);
+      setCookie("role", "admin");
+
+      sessionStorage.setItem("pendingPayment", JSON.stringify({
+        type: "plan",
+        email,
+        planId: 8,
+        planTitle: "Redjinni AI",
+        authToken: token,
+        payableAmount: amountWithGst,
+      }));
+
+      const orderResponse = await fetch(PAYMENT_ORDER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          AppId: CASHFREE_APP_ID,
+          SecretKey: CASHFREE_SECRET_KEY,
+          BaseUrl: CASHFREE_ORDERS_URL,
+          ReturnUrl: paymentReturnOrigin() + "/result?order_id=",
+          UserName: name || "Customer",
+          UserEmail: email,
+          UserMobile: "+91" + contact,
+          OrderAmount: String(amountWithGst),
+          OrderDesc: "Redjinni order pack",
+        }),
+      });
+      const orderBody = await orderResponse.json().catch(() => ({}));
+      if (!orderResponse.ok) {
+        const message = orderBody?.message || orderBody?.error || "Could not start payment.";
+        throw new Error("Account created. " + message);
+      }
+      const paymentSessionId = orderBody.payment_id || "";
+      if (!paymentSessionId) {
+        throw new Error("Account created, but the payment session was not returned.");
+      }
+
+      window.cashfree = window.Cashfree({ mode: "production" });
+      const result = await window.cashfree.checkout({
+        paymentSessionId,
+        redirectTarget: "_self",
+      });
+      if (result?.error) {
+        throw new Error(result.error.message || "Payment could not be completed.");
+      }
+      if (result?.redirect) return;
+      const paid =
+        result?.paymentDetails ||
+        result?.order?.order_status === "PAID" ||
+        result?.transaction?.txStatus === "SUCCESS";
+      if (!paid) {
+        throw new Error("Account created. Payment was not completed.");
+      }
+      showFormNote("Payment received. The Redjinni app download is starting.", true);
+      window.location.href = "https://ibcrm.in/assets/assetss/files/redjinni.apk";
+    }
+  </script>
+</body>
+</html>

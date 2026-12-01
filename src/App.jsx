@@ -23,6 +23,7 @@ import AsaHowItWorksPage from "./Component/Pages/AsaHowItWorksPage";
 import RichaHowItWorksPage from "./Component/Pages/RichaHowItWorksPage";
 import TithiHowItWorksPage from "./Component/Pages/TithiHowItWorksPage";
 import AdminAiPacksPage from "./Component/Pages/AdminAiPacksPage";
+import AdminRedjinniQrPage from "./Component/Pages/AdminRedjinniQrPage";
 import AdminCustomerCareHeadUsers from "./Component/Pages/AdminCustomerCareHeadUsers";
 import AdminUsersDocuments from "./Component/Pages/AdminUsersDocuments";
 import AgentsPage from './Component/Pages/AgentsPage';
@@ -89,7 +90,7 @@ import AdminDynamicPlansPage from "./Component/Pages/AdminDynamicPlansPage";
 import SalesCsiNetworkPage from "./Component/Pages/SalesCsiNetworkPage";
 import { AdminP100Page, ChannelPartnerP100Page } from "./Component/Pages/P100Page";
 import CsiP100NetworkPage from "./Component/Pages/CsiP100NetworkPage";
-import { canAccessAdminP100, canAccessBdeAgentsPage, canAccessChannelPartnerP100, canAccessCsiP100, canAccessPlanManagement, canAccessSalesCsiNetwork } from "./utils/authRoles";
+import { canAccessAdminP100, canAccessBdeAgentsPage, canAccessChannelPartnerP100, canAccessCsiP100, canAccessPlanManagement, canAccessRedjinniQr, canAccessSalesCsiNetwork } from "./utils/authRoles";
 
 function App() {
   const location = useLocation();
@@ -330,6 +331,16 @@ function App() {
             <Route path="/richa-how-it-works" element={<RichaHowItWorksPage />} />
             <Route path="/tithi-how-it-works" element={<TithiHowItWorksPage />} />
             <Route path="/admin/ai-packs" element={<AdminAiPacksPage />} />
+            <Route
+              path="/admin/redjinni-qr"
+              element={
+                canAccessRedjinniQr() ? (
+                  <AdminRedjinniQrPage />
+                ) : (
+                  <Navigate to="/agents_page" replace />
+                )
+              }
+            />
             <Route
               path="/admin/customer-care-head-users"
               element={
